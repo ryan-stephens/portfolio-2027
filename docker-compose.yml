@@ -1,0 +1,10 @@
+services:
+  portfolio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: portfolio-2027
+    restart: unless-stopped
+    # Coolify sets the port mapping itself; this is only for local `docker compose up`.
+    ports:
+      - "8080:80"
