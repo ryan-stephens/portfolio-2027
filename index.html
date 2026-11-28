@@ -3,343 +3,356 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ryan Stephens — Software Engineer, Consultant, Tutor &amp; Tech Help</title>
-<meta name="description" content="Ryan Stephens is a senior software engineer in Omaha, NE who solves a lot of different kinds of problems — remotely, with clear deliverables. Hire him, consult with him, learn with him, or get your tech fixed.">
-<meta property="og:title" content="Ryan Stephens — I solve a lot of different problems">
-<meta property="og:description" content="Senior software engineer. AI & workflow automation. Personal tutoring. Tech help. Remote, deliverable-based, from Omaha, NE.">
+<title>RS-2027 · Ryan Stephens — Senior Software Engineer (Datasheet)</title>
+<meta name="description" content="Ryan Stephens, senior software engineer in Omaha, NE. Builds AI systems that hold up in production, and proves it with tests, evals and telemetry. Written up as an engineering datasheet.">
+<meta property="og:title" content="RS-2027 — Ryan Stephens, Senior Software Engineer">
+<meta property="og:description" content="AI systems that hold up in production. Tested, evaluated, observed. Full datasheet inside.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ryan-stephens.dev/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f59e0b'/%3E%3Ctext x='32' y='44' font-size='34' font-family='system-ui,sans-serif' font-weight='700' text-anchor='middle' fill='%23111827'%3ERS%3C/text%3E%3C/svg%3E">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='14' y='14' width='36' height='36' fill='%23141414'/%3E%3Cg stroke='%23141414' stroke-width='4'%3E%3Cpath d='M22 4v10M32 4v10M42 4v10M22 50v10M32 50v10M42 50v10M4 22h10M4 32h10M4 42h10M50 22h10M50 32h10M50 42h10'/%3E%3C/g%3E%3Ccircle cx='21' cy='21' r='3' fill='%23e8590c'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
+<!--
+  Hello, source reader.
+  This page is plain HTML, one stylesheet and one small script. No framework,
+  no build step, no trackers. It prints as a two-page datasheet (try Ctrl/Cmd+P).
+-->
+<a class="skip" href="#main">Skip to content</a>
 
-<header class="site-header">
-  <nav class="nav wrap" aria-label="Main">
-    <a class="brand" href="#top" aria-label="Ryan Stephens — home">
-      <span class="brand-mark" aria-hidden="true">RS</span>
-      <span class="brand-name">Ryan Stephens</span>
-    </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
-      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+<header class="mast">
+  <div class="sheet mast-row">
+    <a class="mast-id" href="#top"><span class="pn">RS-2027</span> Ryan Stephens</a>
+    <nav aria-label="Sections">
+      <ul class="mast-nav">
+        <li><a href="#applications"><span>3</span> Applications</a></li>
+        <li><a href="#pinout"><span>4</span> Pinout</a></li>
+        <li><a href="#revisions"><span>6</span> Revisions</a></li>
+        <li><a href="#ordering"><span>7</span> Ordering</a></li>
+      </ul>
+    </nav>
+    <button class="theme" type="button" aria-label="Switch to blueprint theme" data-theme-toggle>
+      <span class="theme-paper">Paper</span><span class="theme-sep">/</span><span class="theme-blue">Blueprint</span>
     </button>
-    <ul class="nav-links" id="nav-links">
-      <li><a href="#work-with-me">Work with me</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#experience">Experience</a></li>
-      <li><a href="#about">About</a></li>
-      <li><a class="nav-cta" href="#contact">Contact</a></li>
-    </ul>
-  </nav>
+  </div>
 </header>
 
 <main id="main">
-  <!-- HERO -->
-  <section class="hero wrap" id="top">
-    <p class="eyebrow reveal">Omaha, NE &middot; Remote-first &middot; 10+ years shipping software</p>
-    <h1 class="reveal">I&rsquo;m Ryan Stephens.<br>
-      <span class="hero-accent">I solve a lot of different kinds of problems.</span>
-    </h1>
-    <p class="lede reveal">Senior software engineer. AI and automation builder. Tutor. Tech fixer.
-      One person, a bunch of useful skills &mdash; all of it done from home, remotely,
-      with a clear deliverable at the end. No running around, no mystery billing.</p>
 
-    <div class="hero-actions reveal">
-      <a class="btn btn-primary" href="#work-with-me">Pick how we work together</a>
-      <a class="btn btn-ghost" href="public/Ryan-Stephens-Resume.pdf" download>
-        Download my r&eacute;sum&eacute; (PDF)
-        <span class="btn-note">Nov 2025 version</span>
-      </a>
-    </div>
+<!-- ───────────── PAGE 1 ───────────── -->
+<section class="sheet cover" id="top" aria-labelledby="title">
+  <div class="cover-meta mono">
+    <span>Datasheet</span><span>Rev. 2027.1</span><span>Omaha, NE · CST (UTC−6)</span><span class="status"><i></i>Available for senior roles</span>
+  </div>
 
-    <!-- Pick your problem chooser -->
-    <div class="chooser reveal" role="group" aria-label="Pick your problem">
-      <p class="chooser-label">What brings you here?</p>
-      <div class="chooser-buttons">
-        <button type="button" data-target="card-hire">I need to hire an engineer</button>
-        <button type="button" data-target="card-consult">I need something automated</button>
-        <button type="button" data-target="card-tutor">I want to learn to code</button>
-        <button type="button" data-target="card-tech">My computer is misbehaving</button>
-      </div>
-      <p class="chooser-hint" id="chooser-hint" aria-live="polite">Tap one &mdash; I&rsquo;ll point you to the right card.</p>
-    </div>
+  <div class="cover-grid">
+    <div class="cover-copy">
+      <h1 id="title">
+        <span class="title-pn mono">RS-2027</span>
+        Senior software engineer for AI systems that have to be <em>right</em>.
+      </h1>
+      <p class="lede">I&rsquo;m Ryan Stephens. I build full-stack and LLM-powered software that holds up in
+        production, and I prove it the way a QA engineer would: tests, evals, and telemetry.
+        This page is my datasheet.</p>
 
-    <ul class="hero-stats" aria-label="At a glance">
-      <li class="reveal"><strong>10+</strong><span>years building<br>production software</span></li>
-      <li class="reveal"><strong>4</strong><span>ways to<br>work with me</span></li>
-      <li class="reveal"><strong>100%</strong><span>remote &amp;<br>deliverable-based</span></li>
-    </ul>
-  </section>
-
-  <!-- FOUR WAYS -->
-  <section class="section wrap" id="work-with-me">
-    <h2 class="reveal">Four ways to work with me</h2>
-    <p class="section-intro reveal">No niche, no hard sell. Find the one that fits, and we&rsquo;ll keep it simple.</p>
-
-    <div class="cards">
-      <article class="card reveal" id="card-hire">
-        <div class="card-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-        </div>
-        <p class="card-kicker">For companies</p>
-        <h3>Hire me</h3>
-        <p class="card-line">A senior software engineer for your team, full-time and remote.</p>
-        <p class="card-body">Ten-plus years shipping production software: full-stack apps, AI systems,
-          and the infrastructure underneath them. I&rsquo;m a quality-first engineer with a QA
-          background &mdash; I test what I build, I document it, and I don&rsquo;t leave messes behind.</p>
-        <ul class="card-list">
-          <li>Full-stack delivery, front to back</li>
-          <li>AI / LLM features that actually work in production</li>
-          <li>Steady releases, clear communication</li>
-        </ul>
-        <a class="btn btn-card" href="mailto:ryan.stephens15@gmail.com?subject=Hiring%20—%20Senior%20Software%20Engineer">Talk about a role</a>
-      </article>
-
-      <article class="card reveal" id="card-consult">
-        <div class="card-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-        </div>
-        <p class="card-kicker">For businesses</p>
-        <h3>Consult with me</h3>
-        <p class="card-line">AI and workflow automation, as a fixed, finished deliverable.</p>
-        <p class="card-body">You describe the annoying, repetitive work. I build the thing that does it
-          for you &mdash; an AI assistant, an automated workflow, a small tool your team actually
-          uses. Fixed scope, fixed price, handed over working.</p>
-        <ul class="card-list">
-          <li>Automation audit: what&rsquo;s worth automating, what isn&rsquo;t</li>
-          <li>Build sprint: a working system, not a slide deck</li>
-          <li>Done from home, on a schedule we agree up front</li>
-        </ul>
-        <a class="btn btn-card" href="mailto:ryan.stephens15@gmail.com?subject=Consulting%20—%20automation%20project">Tell me about the problem</a>
-      </article>
-
-      <article class="card reveal" id="card-tutor">
-        <div class="card-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
-        </div>
-        <p class="card-kicker">For learners</p>
-        <h3>Learn with me</h3>
-        <p class="card-line">Personal tutoring in computer science and programming.</p>
-        <p class="card-body">One-on-one, at your pace, in plain English. Whether you&rsquo;re starting from zero,
-          stuck on a class, or trying to get job-ready, we work on real code together &mdash;
-          not just watching videos.</p>
-        <ul class="card-list">
-          <li>1:1 sessions, online, on your schedule</li>
-          <li>Python, JavaScript, TypeScript, C#, and the basics underneath them</li>
-          <li>Real projects, not just textbook exercises</li>
-        </ul>
-        <a class="btn btn-card" href="mailto:ryan.stephens15@gmail.com?subject=Tutoring%20—%20learning%20to%20code">Book a first session</a>
-      </article>
-
-      <article class="card reveal" id="card-tech">
-        <div class="card-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-        </div>
-        <p class="card-kicker">For anyone stuck</p>
-        <h3>Tech help</h3>
-        <p class="card-line">Fixing computers and untangling tech problems, remote-first.</p>
-        <p class="card-body">Slow laptop, Wi-Fi that drops, a printer with opinions, an account or setup
-          that won&rsquo;t cooperate. I&rsquo;ve been the person friends and family call for this
-          for years &mdash; including running IT support for thousands of machines.</p>
-        <ul class="card-list">
-          <li>Diagnosis first, in plain English, before anything is fixed</li>
-          <li>Remote help where possible; straight talk when it isn&rsquo;t</li>
-          <li>You&rsquo;ll know what went wrong and how to avoid it next time</li>
-        </ul>
-        <a class="btn btn-card" href="mailto:ryan.stephens15@gmail.com?subject=Tech%20help%20—%20something%27s%20not%20working">Describe the problem</a>
-      </article>
-    </div>
-  </section>
-
-  <!-- PROJECTS -->
-  <section class="section wrap" id="projects">
-    <h2 class="reveal">Selected projects</h2>
-    <p class="section-intro reveal">Things I&rsquo;ve actually built and shipped &mdash; not ideas on a whiteboard.</p>
-
-    <div class="filters reveal" role="group" aria-label="Filter projects">
-      <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All</button>
-      <button type="button" class="filter-btn" data-filter="ai" aria-pressed="false">AI &amp; automation</button>
-      <button type="button" class="filter-btn" data-filter="fullstack" aria-pressed="false">Full-stack apps</button>
-      <button type="button" class="filter-btn" data-filter="tools" aria-pressed="false">Tools &amp; platforms</button>
-    </div>
-
-    <div class="projects">
-      <article class="project reveal" data-category="ai">
-        <h3>MedExtract</h3>
-        <p>Medical data extraction with an AI agent, built for insurance underwriting.
-          Pulls structured data out of messy medical documents, then answers questions
-          about it with a conversational agent &mdash; with systematic evaluation so you
-          can trust the answers.</p>
-        <ul class="tags"><li>Python</li><li>FastAPI</li><li>LangChain</li><li>LangGraph</li><li>AWS Bedrock</li><li>PostgreSQL</li><li>pgvector</li></ul>
-      </article>
-
-      <article class="project reveal" data-category="ai tools">
-        <h3>AI Infrastructure Template</h3>
-        <p>A self-hosted MLOps platform for building AI products properly: prompt versioning,
-          evaluation frameworks, tracing and scorecards, cost-saving response caching, and
-          full observability with Prometheus, Grafana and Loki. Multi-provider LLM support.</p>
-        <ul class="tags"><li>Python</li><li>FastAPI</li><li>Docker</li><li>Prometheus</li><li>Grafana</li><li>AWS Bedrock</li></ul>
-      </article>
-
-      <article class="project reveal" data-category="fullstack ai">
-        <h3>SpeakEasy</h3>
-        <p>Voice-to-text for developers: a desktop app and web SaaS that turns speech into
-          clean, formatted text for AI chat tools, email, and documents. Push-to-talk,
-          four context-aware modes, Stripe subscriptions, and 298 end-to-end tests.</p>
-        <ul class="tags"><li>Electron</li><li>Next.js</li><li>TypeScript</li><li>PostgreSQL</li><li>Stripe</li><li>OpenAI Whisper</li></ul>
-      </article>
-
-      <article class="project reveal" data-category="ai fullstack">
-        <h3>Second Brain</h3>
-        <p>An AI knowledge manager that captures thoughts through Discord, classifies them,
-          and finds them again with semantic search. Automated digests, confidence scoring,
-          and a self-hosted setup. Open source.</p>
-        <ul class="tags"><li>TypeScript</li><li>Node.js</li><li>PostgreSQL</li><li>pgvector</li><li>Discord.js</li><li>Docker</li></ul>
-      </article>
-
-      <article class="project reveal" data-category="fullstack tools">
-        <h3>rc-paddock.com</h3>
-        <p>A community platform for RC car racers that I built and run: garages, a marketplace,
-          setups, places, events, and racing features. A real, living product with real users.</p>
-        <ul class="tags"><li>Full-stack</li><li>Community</li><li>Marketplace</li></ul>
-        <p><a href="https://rc-paddock.com" target="_blank" rel="noopener">rc-paddock.com &rarr;</a></p>
-      </article>
-
-      <article class="project reveal" data-category="tools ai">
-        <h3>Resume Maker</h3>
-        <p>My own job-search machine: it finds job postings, screens and tailors applications,
-          and pre-fills the forms so they&rsquo;re ready for my approval &mdash; nothing is ever
-          submitted without a human saying yes. Morning and weekly digests to Discord.</p>
-        <ul class="tags"><li>React</li><li>Express</li><li>PostgreSQL</li><li>TypeScript</li><li>Coolify</li></ul>
-      </article>
-    </div>
-    <p class="projects-note reveal">Want the full list, or the story behind one of these? <a href="mailto:ryan.stephens15@gmail.com?subject=Question%20about%20a%20project">Ask me</a>.</p>
-  </section>
-
-  <!-- SKILLS -->
-  <section class="section wrap" id="skills">
-    <h2 class="reveal">Skills, grouped so you can actually read them</h2>
-    <p class="section-intro reveal">The short version: if it runs on a computer, I&rsquo;ve probably built with it, fixed it, or taught it.</p>
-    <div class="skill-groups">
-      <div class="skill-group reveal">
-        <h3>Languages</h3>
-        <ul class="tags"><li>TypeScript</li><li>JavaScript</li><li>Python</li><li>C# / .NET</li><li>HTML / CSS</li><li>SQL</li></ul>
-      </div>
-      <div class="skill-group reveal">
-        <h3>Front-end</h3>
-        <ul class="tags"><li>Angular</li><li>React</li><li>Next.js</li><li>TailwindCSS</li><li>RxJS / NgRx</li><li>Playwright</li></ul>
-      </div>
-      <div class="skill-group reveal">
-        <h3>Back-end &amp; APIs</h3>
-        <ul class="tags"><li>Node.js</li><li>NestJS</li><li>Express</li><li>FastAPI</li><li>gRPC</li><li>REST</li><li>GraphQL</li></ul>
-      </div>
-      <div class="skill-group reveal">
-        <h3>AI &amp; automation</h3>
-        <ul class="tags"><li>LangChain</li><li>LangGraph</li><li>AWS Bedrock</li><li>OpenAI API</li><li>RAG</li><li>pgvector</li><li>Prompt engineering</li><li>Systematic evals</li></ul>
-      </div>
-      <div class="skill-group reveal">
-        <h3>Data</h3>
-        <ul class="tags"><li>PostgreSQL</li><li>MongoDB</li><li>SQL Server</li><li>Prisma</li><li>Redis</li></ul>
-      </div>
-      <div class="skill-group reveal">
-        <h3>Infrastructure</h3>
-        <ul class="tags"><li>Docker</li><li>Coolify</li><li>Kubernetes</li><li>GitHub Actions</li><li>AWS</li><li>Azure</li><li>Prometheus</li><li>Grafana</li><li>Kafka</li><li>ArgoCD</li></ul>
+      <div class="cta-row">
+        <a class="btn btn-solid" href="mailto:ryan.stephens15@gmail.com?subject=RS-2027%20%E2%80%94%20senior%20role">Start a conversation</a>
+        <a class="btn" href="public/Ryan-Stephens-Resume.pdf" download>R&eacute;sum&eacute; PDF <small class="mono">Nov 2025</small></a>
+        <a class="btn btn-quiet" href="https://github.com/ryan-stephens" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
     </div>
-  </section>
 
-  <!-- EXPERIENCE -->
-  <section class="section wrap" id="experience">
-    <h2 class="reveal">Experience</h2>
-    <p class="section-intro reveal">The short version of the r&eacute;sum&eacute;. The PDF has the long version.</p>
-    <ol class="timeline">
-      <li class="reveal">
-        <p class="timeline-when">Feb 2026 &ndash; now</p>
-        <h3>AI tooling &mdash; Veterans United Home Loans</h3>
-        <p>Building AI tooling in the home-loan world, via a consulting company. (Role details
-          are still being written up &mdash; ask me.)</p>
-      </li>
-      <li class="reveal">
-        <p class="timeline-when">Aug 2021 &ndash; present <span class="timeline-note">(as listed in my Nov 2025 r&eacute;sum&eacute;)</span></p>
-        <h3>Senior Software Engineer &mdash; KBX Technology Solutions</h3>
-        <p>Helped transform a legacy transportation platform into TMS 2.0, a scalable SaaS app:
-          Angular, TypeScript, .NET/C#, Kubernetes, Kafka, and weekly production deployments
-          via GitHub Actions. Also built bid analysis, order management, and pricing tools.</p>
-      </li>
-      <li class="reveal">
-        <p class="timeline-when">Jan 2017 &ndash; Jul 2021</p>
-        <h3>Advanced Programmer Analyst &mdash; QAT Global</h3>
-        <p>HIPAA-compliant healthcare applications in .NET/C#, including a risk-assessment platform
-          and a home sleep-apnea testing system. Migrated an enterprise app from AWS to Azure
-          solo, with zero downtime. Grew from QA into full-stack development here.</p>
-      </li>
-      <li class="reveal">
-        <p class="timeline-when">Aug 2014 &ndash; Aug 2015</p>
-        <h3>IT Technician &mdash; Iowa State University</h3>
-        <p>Supported 3,000+ campus computer systems, advanced to head technician, and handled
-          imaging, security, and deployments. Where the fix-it habit started.</p>
-      </li>
-      <li class="reveal">
-        <p class="timeline-when">May 2012 &ndash; Dec 2016</p>
-        <h3>Intern &mdash; QAT Global</h3>
-        <p>Started in QA, writing test suites for a HIPAA-compliant healthcare platform, and
-          automated my way into development.</p>
-      </li>
-      <li class="reveal">
-        <p class="timeline-when">2012 &ndash; 2016</p>
-        <h3>Education &mdash; Iowa State University</h3>
-        <p>Bachelor&rsquo;s in Management Information Systems, GPA 3.3.</p>
-      </li>
-    </ol>
-    <p class="reveal"><a class="btn btn-primary" href="public/Ryan-Stephens-Resume.pdf" download>Download my r&eacute;sum&eacute; (PDF) &mdash; Nov 2025 version</a></p>
-  </section>
+    <figure class="fig fig-block" aria-labelledby="fig1-cap">
+      <svg viewBox="0 0 640 400" role="img" aria-labelledby="fig1-title fig1-desc">
+        <title id="fig1-title">Functional block diagram of RS-2027</title>
+        <desc id="fig1-desc">Inputs on the left: legacy systems, unstructured documents, manual workflows, vague requirements. They pass through four internal blocks, build, test, observe and ship, and come out on the right as production SaaS, evaluated LLM features, dashboards and alerts, and documentation.</desc>
+        <defs>
+          <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" class="fill-ink"/></marker>
+        </defs>
+        <rect x="210" y="60" width="220" height="280" class="pkg"/>
+        <circle cx="226" cy="76" r="5" class="fill-accent"/>
+        <text x="320" y="90" class="t-pn" text-anchor="middle">RS-2027</text>
+        <g class="blk">
+          <rect x="225" y="110" width="90" height="70"/><text x="270" y="141" text-anchor="middle">BUILD</text><text x="270" y="158" text-anchor="middle" class="t-sub">TS · C# · Py</text>
+          <rect x="325" y="110" width="90" height="70"/><text x="370" y="141" text-anchor="middle">TEST</text><text x="370" y="158" text-anchor="middle" class="t-sub">e2e · evals</text>
+          <rect x="225" y="190" width="90" height="70"/><text x="270" y="221" text-anchor="middle">OBSERVE</text><text x="270" y="238" text-anchor="middle" class="t-sub">traces</text>
+          <rect x="325" y="190" width="90" height="70" class="blk-hot"/><text x="370" y="221" text-anchor="middle">SHIP</text><text x="370" y="238" text-anchor="middle" class="t-sub">CI/CD · k8s</text>
+        </g>
+        <path d="M315 145h10M370 180v10M325 225h-10M270 190v-10" class="wire" marker-end="url(#arr)"/>
+        <text x="320" y="300" text-anchor="middle" class="t-sub">every release measured</text>
+        <g class="pins">
+          <path d="M10 125H210M10 175H210M10 225H210M10 275H210" class="wire"/>
+          <text x="10" y="118">legacy systems</text>
+          <text x="10" y="168">unstructured docs</text>
+          <text x="10" y="218">manual workflows</text>
+          <text x="10" y="268">vague requirements</text>
+          <text x="202" y="141" class="t-pin" text-anchor="end">IN1</text>
+          <text x="202" y="191" class="t-pin" text-anchor="end">IN2</text>
+          <text x="202" y="241" class="t-pin" text-anchor="end">IN3</text>
+          <text x="202" y="291" class="t-pin" text-anchor="end">IN4</text>
+        </g>
+        <g class="pins">
+          <path d="M430 125H630M430 175H630M430 225H630M430 275H630" class="wire"/>
+          <text x="630" y="118" text-anchor="end">production SaaS</text>
+          <text x="630" y="168" text-anchor="end">evaluated LLM features</text>
+          <text x="630" y="218" text-anchor="end">dashboards &amp; alerts</text>
+          <text x="630" y="268" text-anchor="end">docs that stay true</text>
+          <text x="438" y="141" class="t-pin">OUT1</text>
+          <text x="438" y="191" class="t-pin">OUT2</text>
+          <text x="438" y="241" class="t-pin">OUT3</text>
+          <text x="438" y="291" class="t-pin">OUT4</text>
+        </g>
+        <g class="pins">
+          <path d="M270 20V60M370 340V380" class="wire"/>
+          <text x="278" y="34">V<tspan class="t-subs" dy="3">DD</tspan><tspan dy="-3"> · coffee</tspan></text>
+          <text x="378" y="372">GND · Omaha, NE</text>
+        </g>
+      </svg>
+      <figcaption id="fig1-cap"><b>Figure 1.</b> Functional block diagram.</figcaption>
+    </figure>
+  </div>
 
-  <!-- ABOUT -->
-  <section class="section wrap" id="about">
-    <h2 class="reveal">About me, briefly</h2>
-    <div class="about-grid">
-      <div class="reveal">
-        <p>I live in Omaha, Nebraska, and I work from home. I&rsquo;ve spent 10+ years building
-          software for healthcare, transportation, and SaaS &mdash; and lately, a lot of AI
-          tooling. I like work with a clear finish line: something built, something fixed,
-          something learned.</p>
-        <p>Outside of work I race RC cars, run <a href="https://rc-paddock.com" target="_blank" rel="noopener">rc-paddock.com</a>,
-          and smoke a mean pork shoulder. I&rsquo;m the person friends and family call when
-          their computer is doing something weird &mdash; and I&rsquo;m fine with that.</p>
-      </div>
-      <ul class="about-facts reveal" aria-label="Quick facts">
-        <li><strong>Based in</strong><span>Omaha, NE &mdash; remote-first</span></li>
-        <li><strong>Working style</strong><span>Small steps, tested, shipped</span></li>
-        <li><strong>Best at</strong><span>Turning a messy problem into a working thing</span></li>
-        <li><strong>Currently</strong><span>Full-time AI tooling, plus side work</span></li>
+  <div class="cover-cols">
+    <div>
+      <h2 class="h-sec"><span class="num">1</span> General description</h2>
+      <p>RS-2027 is a senior full-stack engineer with 10+ years of production software across healthcare,
+        transportation, and SaaS. The device started in QA, migrated into development, and still runs
+        a test-first control loop. Recent firmware adds LLM systems: agents, RAG, prompt versioning, and
+        the evaluation harnesses that make them trustworthy.</p>
+      <p>Currently building AI tooling in the home-loan space, via a consulting company.</p>
+    </div>
+    <div>
+      <h2 class="h-sec"><span class="num">2</span> Features</h2>
+      <ul class="features">
+        <li>Full-stack: Angular, React, Next.js, Node, .NET/C#, Python</li>
+        <li>LLM systems with systematic evals, not vibes</li>
+        <li>HIPAA-compliant healthcare applications</li>
+        <li>Weekly production deploys on Kubernetes &amp; Kafka</li>
+        <li>Solo AWS&nbsp;→&nbsp;Azure migration, zero downtime</li>
+        <li>Self-hosts its own products (Coolify on a VPS)</li>
       </ul>
     </div>
-  </section>
+  </div>
 
-  <!-- CONTACT -->
-  <section class="section wrap" id="contact">
-    <div class="contact-box reveal">
-      <h2>Let&rsquo;s talk</h2>
-      <p>One email is enough to start. Tell me which of the four things you&rsquo;re after,
-        and what you&rsquo;re trying to get done &mdash; I&rsquo;ll reply in plain English.</p>
-      <p><a class="contact-email" href="mailto:ryan.stephens15@gmail.com">ryan.stephens15@gmail.com</a></p>
-      <div class="contact-links">
-        <a href="https://github.com/ryan-stephens" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://linkedin.com/in/ryan-stephens15" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="public/Ryan-Stephens-Resume.pdf" download>R&eacute;sum&eacute; (PDF, Nov 2025)</a>
-      </div>
+  <aside class="telemetry" aria-labelledby="tele-h">
+    <div class="tele-head">
+      <h2 id="tele-h" class="mono">Measured on your visit</h2>
+      <p class="mono tele-note">Read from your browser&rsquo;s Performance API just now. Not a mock-up.</p>
     </div>
-  </section>
+    <dl class="tele-grid" data-telemetry>
+      <div><dt>Time to first byte</dt><dd data-k="ttfb">…</dd></div>
+      <div><dt>Page fully loaded</dt><dd data-k="load">…</dd></div>
+      <div><dt>Bytes transferred</dt><dd data-k="bytes">…</dd></div>
+      <div><dt>Requests</dt><dd data-k="reqs">…</dd></div>
+      <div><dt>Third-party requests</dt><dd data-k="third">…</dd></div>
+      <div><dt>JavaScript shipped</dt><dd data-k="js">…</dd></div>
+    </dl>
+  </aside>
+</section>
+
+<!-- ───────────── APPLICATIONS ───────────── -->
+<section class="sheet" id="applications" aria-labelledby="apps-h">
+  <h2 class="h-sec h-big" id="apps-h"><span class="num">3</span> Typical applications</h2>
+  <p class="sec-intro">Shipped systems, each with its application circuit. Click a schematic block to read what it does.</p>
+
+  <article class="app">
+    <header class="app-head">
+      <p class="mono app-tag">APP 3.1 · AI / Insurance</p>
+      <h3>MedExtract</h3>
+      <p>Pulls structured data out of messy medical documents for insurance underwriting, then answers
+        questions about it with a conversational agent. Every answer path is covered by systematic evaluation,
+        so an underwriter can trust what it says.</p>
+    </header>
+    <figure class="fig fig-app">
+      <svg viewBox="0 0 720 230" role="img" aria-label="MedExtract pipeline: medical documents go to an extraction stage, into PostgreSQL with pgvector, and are queried by a LangGraph agent that answers the underwriter. An evaluation harness scores both the extraction and the agent.">
+        <defs><marker id="a2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" class="fill-ink"/></marker></defs>
+        <g class="node" tabindex="0" data-note="Inbound medical records: scanned PDFs, lab reports, physician notes. The ugly part of the problem.">
+          <rect x="10" y="40" width="110" height="60"/><text x="65" y="68" text-anchor="middle">Medical docs</text><text x="65" y="86" text-anchor="middle" class="t-sub">PDF · scans</text></g>
+        <g class="node" tabindex="0" data-note="LLM extraction on AWS Bedrock turns free text into typed, structured fields, orchestrated with LangChain.">
+          <rect x="160" y="40" width="120" height="60"/><text x="220" y="68" text-anchor="middle">Extraction</text><text x="220" y="86" text-anchor="middle" class="t-sub">Bedrock · LangChain</text></g>
+        <g class="node" tabindex="0" data-note="PostgreSQL holds the structured record; pgvector holds embeddings for retrieval.">
+          <rect x="320" y="40" width="120" height="60"/><text x="380" y="68" text-anchor="middle">Store</text><text x="380" y="86" text-anchor="middle" class="t-sub">Postgres · pgvector</text></g>
+        <g class="node" tabindex="0" data-note="A LangGraph agent, served through FastAPI, answers underwriter questions grounded in the stored record.">
+          <rect x="480" y="40" width="110" height="60"/><text x="535" y="68" text-anchor="middle">Agent</text><text x="535" y="86" text-anchor="middle" class="t-sub">LangGraph · FastAPI</text></g>
+        <g class="node" tabindex="0" data-note="The person who has to make a decision with this output.">
+          <rect x="620" y="40" width="90" height="60" class="blk-ghost"/><text x="665" y="74" text-anchor="middle">Underwriter</text></g>
+        <path d="M120 70h38M280 70h38M440 70h38M590 70h28" class="wire" marker-end="url(#a2)"/>
+        <g class="node node-hot" tabindex="0" data-note="The part that matters most: a systematic evaluation harness scores extraction accuracy and agent answers, so changes are measured instead of guessed.">
+          <rect x="220" y="160" width="320" height="50"/><text x="380" y="190" text-anchor="middle">Evaluation harness: scored every change</text></g>
+        <path d="M220 100v58M535 100v58" class="wire wire-dash"/>
+      </svg>
+      <figcaption><b>Figure 2.</b> MedExtract application circuit. <span class="fig-note mono" aria-live="polite">Select a block.</span></figcaption>
+    </figure>
+    <table class="spec">
+      <caption class="sr">MedExtract characteristics</caption>
+      <tbody>
+        <tr><th scope="row">Stack</th><td>Python, FastAPI, LangChain, LangGraph, AWS Bedrock, PostgreSQL, pgvector</td></tr>
+        <tr><th scope="row">Domain</th><td>Insurance underwriting / medical records</td></tr>
+        <tr><th scope="row">Quality gate</th><td>Systematic evaluation of extraction and agent answers</td></tr>
+      </tbody>
+    </table>
+  </article>
+
+  <article class="app">
+    <header class="app-head">
+      <p class="mono app-tag">APP 3.2 · Platform / MLOps</p>
+      <h3>AI Infrastructure Template</h3>
+      <p>A self-hosted platform for building AI products properly: prompt versioning, evaluation and scorecards,
+        tracing, response caching to cut cost, and full observability. Works with multiple LLM providers.</p>
+    </header>
+    <figure class="fig fig-app">
+      <svg viewBox="0 0 720 240" role="img" aria-label="AI Infrastructure Template: an application calls a FastAPI gateway, which consults a prompt registry and a response cache, then routes to multiple LLM providers. Traces and metrics flow to Prometheus, Grafana and Loki; evaluations produce scorecards.">
+        <defs><marker id="a3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" class="fill-ink"/></marker></defs>
+        <g class="node" tabindex="0" data-note="Any product that needs an LLM calls one stable interface instead of a vendor SDK.">
+          <rect x="10" y="90" width="100" height="60" class="blk-ghost"/><text x="60" y="125" text-anchor="middle">Your app</text></g>
+        <g class="node node-hot" tabindex="0" data-note="FastAPI gateway: one door for every model call, so versioning, caching, tracing and evals happen in one place.">
+          <rect x="160" y="80" width="150" height="80"/><text x="235" y="115" text-anchor="middle">Gateway</text><text x="235" y="134" text-anchor="middle" class="t-sub">FastAPI · Docker</text></g>
+        <g class="node" tabindex="0" data-note="Prompts are versioned like code, so a regression can be traced to the exact prompt change.">
+          <rect x="160" y="10" width="150" height="44"/><text x="235" y="37" text-anchor="middle">Prompt registry</text></g>
+        <g class="node" tabindex="0" data-note="Response caching avoids paying twice for the same answer.">
+          <rect x="160" y="186" width="150" height="44"/><text x="235" y="213" text-anchor="middle">Response cache</text></g>
+        <g class="node" tabindex="0" data-note="Multi-provider routing, including AWS Bedrock, so no single vendor is load-bearing.">
+          <rect x="370" y="90" width="120" height="60"/><text x="430" y="117" text-anchor="middle">LLM providers</text><text x="430" y="135" text-anchor="middle" class="t-sub">Bedrock · others</text></g>
+        <g class="node" tabindex="0" data-note="Prometheus metrics, Loki logs, Grafana dashboards: cost, latency and errors are visible, not guessed.">
+          <rect x="550" y="40" width="160" height="60"/><text x="630" y="67" text-anchor="middle">Observability</text><text x="630" y="85" text-anchor="middle" class="t-sub">Prometheus · Grafana · Loki</text></g>
+        <g class="node" tabindex="0" data-note="Evaluation frameworks and scorecards grade model output, so quality is a number on a dashboard.">
+          <rect x="550" y="140" width="160" height="60"/><text x="630" y="167" text-anchor="middle">Evals &amp; scorecards</text><text x="630" y="185" text-anchor="middle" class="t-sub">tracing · grading</text></g>
+        <path d="M110 120h48M310 120h58" class="wire" marker-end="url(#a3)"/>
+        <path d="M235 54v24M235 186v-24" class="wire"/>
+        <path d="M490 110 548 75M490 130 548 165" class="wire wire-dash" marker-end="url(#a3)"/>
+      </svg>
+      <figcaption><b>Figure 3.</b> AI Infrastructure Template. <span class="fig-note mono" aria-live="polite">Select a block.</span></figcaption>
+    </figure>
+    <table class="spec">
+      <caption class="sr">AI Infrastructure Template characteristics</caption>
+      <tbody>
+        <tr><th scope="row">Stack</th><td>Python, FastAPI, Docker, Prometheus, Grafana, Loki, AWS Bedrock</td></tr>
+        <tr><th scope="row">Deployment</th><td>Self-hosted</td></tr>
+        <tr><th scope="row">Quality gate</th><td>Eval frameworks, tracing, scorecards</td></tr>
+      </tbody>
+    </table>
+  </article>
+
+  <article class="app">
+    <header class="app-head">
+      <p class="mono app-tag">APP 3.3 · Product / Desktop + SaaS</p>
+      <h3>SpeakEasy</h3>
+      <p>Voice-to-text for developers. Push-to-talk on the desktop, clean formatted text out the other side
+        for AI chat tools, email and docs. Four context-aware modes, Stripe subscriptions, and a test suite
+        that does not let releases regress.</p>
+    </header>
+    <figure class="fig fig-app">
+      <svg viewBox="0 0 720 220" role="img" aria-label="SpeakEasy: push-to-talk audio from an Electron desktop app is transcribed with Whisper, formatted by one of four context modes, and pasted into the target app. A Next.js web app handles accounts and Stripe billing. 298 end-to-end tests gate every release.">
+        <defs><marker id="a4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" class="fill-ink"/></marker></defs>
+        <g class="node" tabindex="0" data-note="Hold a key, talk, let go. Nothing else to click.">
+          <rect x="10" y="30" width="110" height="56" class="blk-ghost"/><text x="65" y="63" text-anchor="middle">Push-to-talk</text></g>
+        <g class="node" tabindex="0" data-note="Electron desktop app, written in TypeScript.">
+          <rect x="160" y="30" width="110" height="56"/><text x="215" y="56" text-anchor="middle">Desktop</text><text x="215" y="73" text-anchor="middle" class="t-sub">Electron · TS</text></g>
+        <g class="node" tabindex="0" data-note="Speech-to-text with OpenAI Whisper.">
+          <rect x="310" y="30" width="100" height="56"/><text x="360" y="63" text-anchor="middle">Whisper</text></g>
+        <g class="node" tabindex="0" data-note="Four context-aware modes reshape raw transcript for its destination: AI chat, email, documents and more.">
+          <rect x="450" y="30" width="120" height="56"/><text x="510" y="56" text-anchor="middle">Formatter</text><text x="510" y="73" text-anchor="middle" class="t-sub">4 context modes</text></g>
+        <g class="node" tabindex="0" data-note="Clean text lands wherever you were typing.">
+          <rect x="610" y="30" width="100" height="56" class="blk-ghost"/><text x="660" y="63" text-anchor="middle">Target app</text></g>
+        <path d="M120 58h38M270 58h38M410 58h38M570 58h38" class="wire" marker-end="url(#a4)"/>
+        <g class="node" tabindex="0" data-note="Next.js web SaaS with PostgreSQL for accounts and Stripe for subscriptions.">
+          <rect x="160" y="130" width="250" height="44"/><text x="285" y="157" text-anchor="middle">Web: Next.js · PostgreSQL · Stripe</text></g>
+        <path d="M215 86v42" class="wire wire-dash"/>
+        <g class="node node-hot" tabindex="0" data-note="298 end-to-end tests. Releases do not go out red.">
+          <rect x="450" y="130" width="260" height="44"/><text x="580" y="157" text-anchor="middle">298 end-to-end tests gate releases</text></g>
+      </svg>
+      <figcaption><b>Figure 4.</b> SpeakEasy. <span class="fig-note mono" aria-live="polite">Select a block.</span></figcaption>
+    </figure>
+    <table class="spec">
+      <caption class="sr">SpeakEasy characteristics</caption>
+      <tbody>
+        <tr><th scope="row">Stack</th><td>Electron, Next.js, TypeScript, PostgreSQL, Stripe, OpenAI Whisper</td></tr>
+        <tr><th scope="row">E2E tests</th><td class="mono">298</td></tr>
+        <tr><th scope="row">Billing</th><td>Stripe subscriptions</td></tr>
+      </tbody>
+    </table>
+  </article>
+
+  <h3 class="h-sub">3.4 Other applications</h3>
+  <table class="spec spec-wide">
+    <thead><tr><th scope="col">Part</th><th scope="col">Function</th><th scope="col">Stack</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">rc-paddock.com</th><td>Community platform for RC racers: garages, marketplace, setups, places, events.</td><td>Full-stack</td><td><a href="https://rc-paddock.com" target="_blank" rel="noopener">Live, real users ↗</a></td></tr>
+      <tr><th scope="row">Second Brain</th><td>Captures thoughts via Discord, classifies them, finds them again with semantic search. Digests, confidence scoring.</td><td>TypeScript, Node, Postgres, pgvector, Discord.js</td><td>Open source</td></tr>
+      <tr><th scope="row">Resume Maker</th><td>Personal job-search pipeline: finds postings, tailors applications, pre-fills forms. Nothing is submitted without a human yes.</td><td>React, Express, Postgres, TypeScript, Coolify</td><td>In use</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ───────────── PINOUT / RATINGS ───────────── -->
+<section class="sheet two-col" aria-label="Pinout and ratings">
+  <div id="pinout">
+    <h2 class="h-sec h-big"><span class="num">4</span> Pin descriptions</h2>
+    <table class="spec pins-table">
+      <thead><tr><th scope="col">Pin</th><th scope="col">Group</th><th scope="col">Signals</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">1–6</td><th scope="row">Languages</th><td>TypeScript, JavaScript, Python, C#/.NET, SQL, HTML/CSS</td></tr>
+        <tr><td class="mono">7–12</td><th scope="row">Front-end</th><td>Angular, React, Next.js, RxJS/NgRx, Tailwind, Playwright</td></tr>
+        <tr><td class="mono">13–19</td><th scope="row">Back-end</th><td>Node, NestJS, Express, FastAPI, gRPC, REST, GraphQL</td></tr>
+        <tr><td class="mono">20–27</td><th scope="row">AI</th><td>LangChain, LangGraph, Bedrock, OpenAI API, RAG, pgvector, prompt engineering, evals</td></tr>
+        <tr><td class="mono">28–32</td><th scope="row">Data</th><td>PostgreSQL, MongoDB, SQL Server, Prisma, Redis</td></tr>
+        <tr><td class="mono">33–42</td><th scope="row">Infra</th><td>Docker, Kubernetes, Kafka, ArgoCD, GitHub Actions, AWS, Azure, Prometheus, Grafana, Coolify</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="ratings">
+    <h2 class="h-sec h-big"><span class="num">5</span> Absolute maximum ratings</h2>
+    <p class="sec-intro">Operating outside these limits may cause permanent damage to the project.</p>
+    <table class="spec ratings">
+      <thead><tr><th scope="col">Parameter</th><th scope="col" class="r">Rating</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Untested features shipped</th><td class="mono r">0</td></tr>
+        <tr><th scope="row">LLM output trusted without an eval</th><td class="mono r">0</td></tr>
+        <tr><th scope="row">Deploys nobody can roll back</th><td class="mono r">0</td></tr>
+        <tr><th scope="row">Working location</th><td class="mono r">Remote</td></tr>
+        <tr><th scope="row">Operating time zone</th><td class="mono r">UTC−6</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ───────────── REVISION HISTORY ───────────── -->
+<section class="sheet" id="revisions" aria-labelledby="rev-h">
+  <h2 class="h-sec h-big" id="rev-h"><span class="num">6</span> Revision history</h2>
+  <table class="spec spec-wide revs">
+    <thead><tr><th scope="col">Rev</th><th scope="col">Date</th><th scope="col">Change</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">6.0</td><td class="mono">Feb 2026–now</td><td><b>AI tooling, Veterans United Home Loans</b> (via a consulting company). Building AI tooling in the home-loan world.</td></tr>
+      <tr><td class="mono">5.0</td><td class="mono">Aug 2021–</td><td><b>Senior Software Engineer, KBX Technology Solutions.</b> Helped turn a legacy transportation platform into TMS 2.0, a scalable SaaS app: Angular, TypeScript, .NET/C#, Kubernetes, Kafka, weekly production deploys via GitHub Actions. Bid analysis, order management, pricing tools.</td></tr>
+      <tr><td class="mono">4.0</td><td class="mono">Jan 2017–Jul 2021</td><td><b>Advanced Programmer Analyst, QAT Global.</b> HIPAA-compliant healthcare apps in .NET/C#, including a risk-assessment platform and a home sleep-apnea testing system. Migrated an enterprise app from AWS to Azure solo, zero downtime.</td></tr>
+      <tr><td class="mono">3.0</td><td class="mono">Aug 2014–Aug 2015</td><td><b>IT Technician, Iowa State University.</b> 3,000+ campus systems; promoted to head technician.</td></tr>
+      <tr><td class="mono">2.0</td><td class="mono">May 2012–Dec 2016</td><td><b>Intern, QAT Global.</b> Wrote test suites for a HIPAA-compliant platform, then automated my way into development.</td></tr>
+      <tr><td class="mono">1.0</td><td class="mono">2012–2016</td><td><b>B.S. Management Information Systems, Iowa State University.</b></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ───────────── ORDERING ───────────── -->
+<section class="sheet" id="ordering" aria-labelledby="ord-h">
+  <h2 class="h-sec h-big" id="ord-h"><span class="num">7</span> Ordering information</h2>
+  <table class="spec spec-wide order">
+    <thead><tr><th scope="col">Part number</th><th scope="col">Configuration</th><th scope="col">Best for</th><th scope="col"><span class="sr">Contact</span></th></tr></thead>
+    <tbody>
+      <tr class="order-main"><td class="mono">RS-2027-FT</td><td><b>Senior software engineer</b>, full-time, remote</td><td>Teams shipping full-stack or AI products</td><td><a href="mailto:ryan.stephens15@gmail.com?subject=RS-2027-FT%20%E2%80%94%20senior%20role">Order ↗</a></td></tr>
+      <tr><td class="mono">RS-2027-AI</td><td>AI &amp; workflow automation, fixed scope, fixed price</td><td>Businesses with repetitive work to remove</td><td><a href="mailto:ryan.stephens15@gmail.com?subject=RS-2027-AI%20%E2%80%94%20automation">Order ↗</a></td></tr>
+      <tr><td class="mono">RS-2027-TU</td><td>1:1 programming tutoring, online</td><td>Students and career-changers</td><td><a href="mailto:ryan.stephens15@gmail.com?subject=RS-2027-TU%20%E2%80%94%20tutoring">Order ↗</a></td></tr>
+    </tbody>
+  </table>
+  <p class="contact-line mono"><a href="mailto:ryan.stephens15@gmail.com">ryan.stephens15@gmail.com</a> · <a href="https://linkedin.com/in/ryan-stephens15" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/ryan-stephens" target="_blank" rel="noopener">GitHub</a></p>
+</section>
 </main>
 
-<footer class="site-footer">
-  <div class="wrap footer-inner">
-    <p>&copy; <span id="year">2027</span> Ryan Stephens &middot; Omaha, NE</p>
-    <p>Built by hand, hosted on my own server. No trackers, no cookies, no nonsense.</p>
-    <p><a href="#top">Back to top &uarr;</a></p>
-  </div>
+<footer class="sheet foot mono">
+  <p>RS-2027 · Rev. 2027.1 · &copy; <span data-year>2027</span> Ryan Stephens</p>
+  <p>Information furnished is believed to be accurate and reliable. Plain HTML, one stylesheet, one small script, zero trackers. Prints as a datasheet.</p>
 </footer>
 
 <script src="script.js" defer></script>

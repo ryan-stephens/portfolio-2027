@@ -7,40 +7,27 @@ consultant, tutor, and tech-help human — all in one page.
 
 ## What it is
 
-A single static page — plain HTML, CSS, and JavaScript. No database, no build
-step, no chatbot, no external fonts or CDN. It loads fast, works offline, and
-there is almost nothing that can break at deploy time.
+The site is written up as an **engineering datasheet** for part "RS-2027":
+a functional block diagram, features, application circuits (projects as
+clickable architecture schematics), pin descriptions (skills), absolute maximum
+ratings, revision history (experience) and ordering information (ways to work
+together). It prints as a real datasheet (Ctrl/Cmd+P).
 
-### Sections
+The "Measured on your visit" panel is real: it reads the visitor's own
+Performance API (TTFB, bytes, requests, third-party requests, JS shipped).
 
-- **Hero** — "I solve a lot of different kinds of problems", plus a
-  "pick your problem" chooser that jumps to the right card
-- **Four ways to work with me**
-  1. **Hire me** — Senior Software Engineer, full-time, remote
-  2. **Consult with me** — AI / workflow automation, fixed deliverables
-  3. **Learn with me** — personal tutoring in computer science / programming
-  4. **Tech help** — fixing computers and untangling tech problems, remote-first
-- **Selected projects** — MedExtract, AI Infrastructure Template, SpeakEasy,
-  Second Brain, rc-paddock.com, Resume Maker (with a working category filter)
-- **Skills** — grouped by area, not a giant wall of badges
-- **Experience** — timeline drawn from Ryan's November 2025 résumé only
-- **About** — short and human
-- **Contact** — email, GitHub, LinkedIn, résumé download
+Plain HTML, one stylesheet, one small script, self-hosted IBM Plex fonts
+(SIL OFL 1.1, in `fonts/`). No framework, no build step, no trackers.
 
 ### Résumé
 
-`public/Ryan-Stephens-Resume.pdf` is the **November 2025** version of Ryan's
-résumé. The page labels it as such wherever it is linked, so it is never
-presented as current. To update it, replace that file with a newer PDF of the
-same name and redeploy.
+Links point to `public/Ryan-Stephens-Resume.pdf`, which is **not in the repo
+yet**. Add it (Nov 2025 version, or newer) before deploying.
 
 ### Content rules (so the site stays honest)
 
 - No invented employers, titles, dates, metrics, testimonials, or clients.
-- The Veterans United work is described only as "building AI tooling in the
-  home-loan world, via a consulting company, since Feb 2026" — no title claimed.
-- KBX is listed as "Aug 2021 – present (as listed in my Nov 2025 résumé)"
-  because the KBX end date is not confirmed anywhere.
+- Every number on the page is either from the résumé or measured live.
 
 ## Run it locally
 
@@ -82,12 +69,13 @@ That is the whole deploy. The image is `nginx:alpine` serving static files.
 | --- | --- |
 | `index.html` | The whole page |
 | `styles.css` | All styling (dark theme, responsive, accessible contrast) |
-| `script.js` | Scroll reveal, project filter, problem chooser, mobile menu |
+| `script.js` | Theme toggle, live telemetry, schematic notes |
 | `nginx.conf` | Static serving, caching, security headers, gzip |
 | `Dockerfile` | nginx:alpine image, exposes port 80 |
 | `docker-compose.yml` | Local run (`localhost:8080`) + Coolify Compose option |
 | `.dockerignore` | Keeps git/README out of the image |
-| `public/Ryan-Stephens-Resume.pdf` | Résumé download (Nov 2025 version) |
+| `fonts/` | Self-hosted IBM Plex Sans/Mono (woff2) |
+| `public/Ryan-Stephens-Resume.pdf` | Résumé download (add this file) |
 
 ## Contact
 
