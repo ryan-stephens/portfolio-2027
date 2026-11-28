@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RS-2027 · Ryan Stephens — Senior Software Engineer (Datasheet)</title>
-<meta name="description" content="Ryan Stephens, senior software engineer in Omaha, NE. Builds AI systems that hold up in production, and proves it with tests, evals and telemetry. Written up as an engineering datasheet.">
-<meta property="og:title" content="RS-2027 — Ryan Stephens, Senior Software Engineer">
-<meta property="og:description" content="AI systems that hold up in production. Tested, evaluated, observed. Full datasheet inside.">
+<title>RS-2027 · Ryan Stephens, Software Engineer</title>
+<meta name="description" content="Ryan Stephens designs software systems, owns them in production, and builds the AI agents that work on them, with guardrails. Written up as an engineering datasheet.">
+<meta property="og:title" content="RS-2027 · Ryan Stephens">
+<meta property="og:description" content="Systems I own in production, and the agents that ship to them while I sleep. Full datasheet inside.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ryan-stephens.dev/">
 <meta name="color-scheme" content="light dark">
@@ -18,8 +18,8 @@
 <body>
 <!--
   Hello, source reader.
-  This page is plain HTML, one stylesheet and one small script. No framework,
-  no build step, no trackers. It prints as a two-page datasheet (try Ctrl/Cmd+P).
+  Plain HTML, one stylesheet, one small script. No framework, no build step, no trackers.
+  It prints as a datasheet (Ctrl/Cmd+P). The guardrail demo in section 4 runs in your browser.
 -->
 <a class="skip" href="#main">Skip to content</a>
 
@@ -28,10 +28,10 @@
     <a class="mast-id" href="#top"><span class="pn">RS-2027</span> Ryan Stephens</a>
     <nav aria-label="Sections">
       <ul class="mast-nav">
-        <li><a href="#applications"><span>3</span> Applications</a></li>
-        <li><a href="#pinout"><span>4</span> Pinout</a></li>
-        <li><a href="#revisions"><span>6</span> Revisions</a></li>
-        <li><a href="#ordering"><span>7</span> Ordering</a></li>
+        <li><a href="#applications"><span>3</span> Systems</a></li>
+        <li><a href="#guardrail"><span>4</span> Try it</a></li>
+        <li><a href="#revisions"><span>7</span> History</a></li>
+        <li><a href="#contact"><span>8</span> Contact</a></li>
       </ul>
     </nav>
     <button class="theme" type="button" aria-label="Switch to blueprint theme" data-theme-toggle>
@@ -45,22 +45,22 @@
 <!-- ───────────── PAGE 1 ───────────── -->
 <section class="sheet cover" id="top" aria-labelledby="title">
   <div class="cover-meta mono">
-    <span>Datasheet</span><span>Rev. 2027.1</span><span>Omaha, NE · CST (UTC−6)</span><span class="status"><i></i>Available for senior roles</span>
+    <span>Datasheet</span><span>Rev. 2027.2</span><span>Omaha, NE · UTC−6</span><span class="status"><i></i>Open to senior roles</span>
   </div>
 
   <div class="cover-grid">
     <div class="cover-copy">
       <h1 id="title">
         <span class="title-pn mono">RS-2027</span>
-        Senior software engineer for AI systems that have to be <em>right</em>.
+        I design systems, run them in production, and build the agents that work on them.
       </h1>
-      <p class="lede">I&rsquo;m Ryan Stephens. I build full-stack and LLM-powered software that holds up in
-        production, and I prove it the way a QA engineer would: tests, evals, and telemetry.
-        This page is my datasheet.</p>
+      <p class="lede">I&rsquo;m Ryan Stephens, a software engineer with 10+ years in production. Right now I own a live
+        marketplace end to end, from schema to release gate. An AI agent ships to it every week, inside
+        guardrails I wrote and can defend in a design review. Everything on this sheet is real and running.</p>
 
       <div class="cta-row">
-        <a class="btn btn-solid" href="mailto:ryan.stephens15@gmail.com?subject=RS-2027%20%E2%80%94%20senior%20role">Start a conversation</a>
-        <a class="btn" href="public/Ryan-Stephens-Resume.pdf" download>R&eacute;sum&eacute; PDF <small class="mono">Nov 2025</small></a>
+        <a class="btn btn-solid" href="mailto:ryan.stephens15@gmail.com?subject=Let%E2%80%99s%20talk">Start a conversation</a>
+        <a class="btn" href="#guardrail">Try the guardrail ↓</a>
         <a class="btn btn-quiet" href="https://github.com/ryan-stephens" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
     </div>
@@ -68,7 +68,7 @@
     <figure class="fig fig-block" aria-labelledby="fig1-cap">
       <svg viewBox="0 0 640 400" role="img" aria-labelledby="fig1-title fig1-desc">
         <title id="fig1-title">Functional block diagram of RS-2027</title>
-        <desc id="fig1-desc">Inputs on the left: legacy systems, unstructured documents, manual workflows, vague requirements. They pass through four internal blocks, build, test, observe and ship, and come out on the right as production SaaS, evaluated LLM features, dashboards and alerts, and documentation.</desc>
+        <desc id="fig1-desc">Inputs: a product idea, an ambiguous problem, a legacy system, user feedback. Internal blocks: design, build, gates and agents. Outputs: a production platform, agents that ship safely, MCP servers for AI apps, and docs that stay true.</desc>
         <defs>
           <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" class="fill-ink"/></marker>
         </defs>
@@ -76,19 +76,19 @@
         <circle cx="226" cy="76" r="5" class="fill-accent"/>
         <text x="320" y="90" class="t-pn" text-anchor="middle">RS-2027</text>
         <g class="blk">
-          <rect x="225" y="110" width="90" height="70"/><text x="270" y="141" text-anchor="middle">BUILD</text><text x="270" y="158" text-anchor="middle" class="t-sub">TS · C# · Py</text>
-          <rect x="325" y="110" width="90" height="70"/><text x="370" y="141" text-anchor="middle">TEST</text><text x="370" y="158" text-anchor="middle" class="t-sub">e2e · evals</text>
-          <rect x="225" y="190" width="90" height="70"/><text x="270" y="221" text-anchor="middle">OBSERVE</text><text x="270" y="238" text-anchor="middle" class="t-sub">traces</text>
-          <rect x="325" y="190" width="90" height="70" class="blk-hot"/><text x="370" y="221" text-anchor="middle">SHIP</text><text x="370" y="238" text-anchor="middle" class="t-sub">CI/CD · k8s</text>
+          <rect x="225" y="110" width="90" height="70"/><text x="270" y="141" text-anchor="middle">DESIGN</text><text x="270" y="158" text-anchor="middle" class="t-sub">schema · API</text>
+          <rect x="325" y="110" width="90" height="70"/><text x="370" y="141" text-anchor="middle">BUILD</text><text x="370" y="158" text-anchor="middle" class="t-sub">TS · Py · C#</text>
+          <rect x="225" y="190" width="90" height="70"/><text x="270" y="221" text-anchor="middle">GATES</text><text x="270" y="238" text-anchor="middle" class="t-sub">tests · policy</text>
+          <rect x="325" y="190" width="90" height="70" class="blk-hot"/><text x="370" y="221" text-anchor="middle">AGENTS</text><text x="370" y="238" text-anchor="middle" class="t-sub">MCP · hooks</text>
         </g>
-        <path d="M315 145h10M370 180v10M325 225h-10M270 190v-10" class="wire" marker-end="url(#arr)"/>
-        <text x="320" y="300" text-anchor="middle" class="t-sub">every release measured</text>
+        <path d="M315 145h10" class="wire" marker-end="url(#arr)"/><path d="M370 180v10" class="wire" marker-end="url(#arr)"/><path d="M325 225h-10" class="wire" marker-end="url(#arr)"/><path d="M270 190v-10" class="wire" marker-end="url(#arr)"/>
+        <text x="320" y="300" text-anchor="middle" class="t-sub">every change measured</text>
         <g class="pins">
           <path d="M10 125H210M10 175H210M10 225H210M10 275H210" class="wire"/>
-          <text x="10" y="118">legacy systems</text>
-          <text x="10" y="168">unstructured docs</text>
-          <text x="10" y="218">manual workflows</text>
-          <text x="10" y="268">vague requirements</text>
+          <text x="10" y="118">a product idea</text>
+          <text x="10" y="168">an ambiguous problem</text>
+          <text x="10" y="218">a legacy system</text>
+          <text x="10" y="268">user feedback</text>
           <text x="202" y="141" class="t-pin" text-anchor="end">IN1</text>
           <text x="202" y="191" class="t-pin" text-anchor="end">IN2</text>
           <text x="202" y="241" class="t-pin" text-anchor="end">IN3</text>
@@ -96,9 +96,9 @@
         </g>
         <g class="pins">
           <path d="M430 125H630M430 175H630M430 225H630M430 275H630" class="wire"/>
-          <text x="630" y="118" text-anchor="end">production SaaS</text>
-          <text x="630" y="168" text-anchor="end">evaluated LLM features</text>
-          <text x="630" y="218" text-anchor="end">dashboards &amp; alerts</text>
+          <text x="630" y="118" text-anchor="end">production platform</text>
+          <text x="630" y="168" text-anchor="end">agents that ship safely</text>
+          <text x="630" y="218" text-anchor="end">MCP for AI apps</text>
           <text x="630" y="268" text-anchor="end">docs that stay true</text>
           <text x="438" y="141" class="t-pin">OUT1</text>
           <text x="438" y="191" class="t-pin">OUT2</text>
@@ -118,21 +118,21 @@
   <div class="cover-cols">
     <div>
       <h2 class="h-sec"><span class="num">1</span> General description</h2>
-      <p>RS-2027 is a senior full-stack engineer with 10+ years of production software across healthcare,
-        transportation, and SaaS. The device started in QA, migrated into development, and still runs
-        a test-first control loop. Recent firmware adds LLM systems: agents, RAG, prompt versioning, and
-        the evaluation harnesses that make them trustworthy.</p>
-      <p>Currently building AI tooling in the home-loan space, via a consulting company.</p>
+      <p>RS-2027 takes a fuzzy problem and returns a system someone can run: the data model, the API, the
+        UI, the release gates and the runbook. It began in QA and still thinks like it. If a claim can be
+        tested, it is.</p>
+      <p>Its current firmware targets AI agents doing real work. That covers MCP servers that let Claude and ChatGPT act on user data,
+        and unattended agent runs that ship to production. Each comes with written limits on what the agent may touch.</p>
     </div>
     <div>
       <h2 class="h-sec"><span class="num">2</span> Features</h2>
       <ul class="features">
-        <li>Full-stack: Angular, React, Next.js, Node, .NET/C#, Python</li>
-        <li>LLM systems with systematic evals, not vibes</li>
-        <li>HIPAA-compliant healthcare applications</li>
-        <li>Weekly production deploys on Kubernetes &amp; Kafka</li>
-        <li>Solo AWS&nbsp;→&nbsp;Azure migration, zero downtime</li>
-        <li>Self-hosts its own products (Coolify on a VPS)</li>
+        <li>Owns a live platform: 64 API modules, 108 data models, web, iOS and Android</li>
+        <li>Runs an unattended agent that ships to prod under policy-as-code</li>
+        <li>Builds OAuth-secured MCP servers for Claude, ChatGPT and Cursor</li>
+        <li>Proves correctness: parity checks, contract tests, fail-closed gates</li>
+        <li>10+ years across healthcare (HIPAA), logistics SaaS and Kubernetes/Kafka</li>
+        <li>Makes the product calls too, and writes down why</li>
       </ul>
     </div>
   </div>
@@ -153,167 +153,190 @@
   </aside>
 </section>
 
-<!-- ───────────── APPLICATIONS ───────────── -->
+<!-- ───────────── SYSTEMS ───────────── -->
 <section class="sheet" id="applications" aria-labelledby="apps-h">
   <h2 class="h-sec h-big" id="apps-h"><span class="num">3</span> Typical applications</h2>
-  <p class="sec-intro">Shipped systems, each with its application circuit. Click a schematic block to read what it does.</p>
+  <p class="sec-intro">Three systems I designed, built and run. Click any block in a schematic to see what it does.
+    The &ldquo;Ask me about&rdquo; lists are the conversations I&rsquo;d most like to have.</p>
 
+  <!-- 3.1 RC PADDOCK -->
   <article class="app">
     <header class="app-head">
-      <p class="mono app-tag">APP 3.1 · AI / Insurance</p>
-      <h3>MedExtract</h3>
-      <p>Pulls structured data out of messy medical documents for insurance underwriting, then answers
-        questions about it with a conversational agent. Every answer path is covered by systematic evaluation,
-        so an underwriter can trust what it says.</p>
+      <p class="mono app-tag">APP 3.1 · Platform · in production</p>
+      <h3>RC Paddock</h3>
+      <p>A marketplace and community for RC hobbyists, with listings, offers, orders, garages, setups,
+        events and race results. I own all of it: architecture, product, design system, deploys and support.
+        It has had real users since May 2026, on the web and in iOS and Android apps.</p>
+      <p><a href="https://rc-paddock.com" target="_blank" rel="noopener">rc-paddock.com ↗</a></p>
     </header>
     <figure class="fig fig-app">
-      <svg viewBox="0 0 720 230" role="img" aria-label="MedExtract pipeline: medical documents go to an extraction stage, into PostgreSQL with pgvector, and are queried by a LangGraph agent that answers the underwriter. An evaluation harness scores both the extraction and the agent.">
+      <svg viewBox="0 0 720 270" role="img" aria-label="RC Paddock architecture: web, native apps, AI apps and crawlers call a NestJS GraphQL API, a worker and an OG service, backed by PostgreSQL, Dragonfly and Cloudflare R2, deployed with Coolify.">
         <defs><marker id="a2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" class="fill-ink"/></marker></defs>
-        <g class="node" tabindex="0" data-note="Inbound medical records: scanned PDFs, lab reports, physician notes. The ugly part of the problem.">
-          <rect x="10" y="40" width="110" height="60"/><text x="65" y="68" text-anchor="middle">Medical docs</text><text x="65" y="86" text-anchor="middle" class="t-sub">PDF · scans</text></g>
-        <g class="node" tabindex="0" data-note="LLM extraction on AWS Bedrock turns free text into typed, structured fields, orchestrated with LangChain.">
-          <rect x="160" y="40" width="120" height="60"/><text x="220" y="68" text-anchor="middle">Extraction</text><text x="220" y="86" text-anchor="middle" class="t-sub">Bedrock · LangChain</text></g>
-        <g class="node" tabindex="0" data-note="PostgreSQL holds the structured record; pgvector holds embeddings for retrieval.">
-          <rect x="320" y="40" width="120" height="60"/><text x="380" y="68" text-anchor="middle">Store</text><text x="380" y="86" text-anchor="middle" class="t-sub">Postgres · pgvector</text></g>
-        <g class="node" tabindex="0" data-note="A LangGraph agent, served through FastAPI, answers underwriter questions grounded in the stored record.">
-          <rect x="480" y="40" width="110" height="60"/><text x="535" y="68" text-anchor="middle">Agent</text><text x="535" y="86" text-anchor="middle" class="t-sub">LangGraph · FastAPI</text></g>
-        <g class="node" tabindex="0" data-note="The person who has to make a decision with this output.">
-          <rect x="620" y="40" width="90" height="60" class="blk-ghost"/><text x="665" y="74" text-anchor="middle">Underwriter</text></g>
-        <path d="M120 70h38M280 70h38M440 70h38M590 70h28" class="wire" marker-end="url(#a2)"/>
-        <g class="node node-hot" tabindex="0" data-note="The part that matters most: a systematic evaluation harness scores extraction accuracy and agent answers, so changes are measured instead of guessed.">
-          <rect x="220" y="160" width="320" height="50"/><text x="380" y="190" text-anchor="middle">Evaluation harness: scored every change</text></g>
-        <path d="M220 100v58M535 100v58" class="wire wire-dash"/>
+        <g class="node" tabindex="0" data-note="Angular web app, prerendered at build time for speed and SEO. No runtime SSR to babysit."><rect x="10" y="10" width="150" height="50" class="blk-ghost"/><text x="85" y="33" text-anchor="middle">Web</text><text x="85" y="49" text-anchor="middle" class="t-sub">Angular · prerender</text></g>
+        <g class="node" tabindex="0" data-note="The same Angular app in a Capacitor native shell for iOS and Android, built in CI, with over-the-air updates."><rect x="180" y="10" width="150" height="50" class="blk-ghost"/><text x="255" y="33" text-anchor="middle">iOS · Android</text><text x="255" y="49" text-anchor="middle" class="t-sub">Capacitor · OTA</text></g>
+        <g class="node node-hot" tabindex="0" data-note="A remote MCP server. Members connect Claude, ChatGPT or Cursor through OAuth (PKCE, dynamic client registration), and the AI can read their garage and make add-only writes. There is a kill switch."><rect x="350" y="10" width="160" height="50"/><text x="430" y="33" text-anchor="middle">AI apps via MCP</text><text x="430" y="49" text-anchor="middle" class="t-sub">OAuth · add-only</text></g>
+        <g class="node" tabindex="0" data-note="nginx routes crawlers by user agent to a separate OG service, so shared links unfurl with real cards."><rect x="530" y="10" width="180" height="50" class="blk-ghost"/><text x="620" y="40" text-anchor="middle">Crawlers &amp; link previews</text></g>
+        <path d="M85 60v40" class="wire" marker-end="url(#a2)"/><path d="M255 60v40" class="wire" marker-end="url(#a2)"/><path d="M430 60v40" class="wire" marker-end="url(#a2)"/><path d="M620 60v40" class="wire" marker-end="url(#a2)"/>
+        <g class="node" tabindex="0" data-note="NestJS GraphQL API in 64 modules, with live messaging over graphql-ws. Money, order and commission state live in shared, tested state machines."><rect x="10" y="102" width="500" height="58"/><text x="260" y="128" text-anchor="middle">API · NestJS · GraphQL</text><text x="260" y="146" text-anchor="middle" class="t-sub">64 modules · order FSM · graphql-ws · partner API</text></g>
+        <g class="node" tabindex="0" data-note="Separate OG service renders share images and crawler pages."><rect x="530" y="102" width="180" height="58"/><text x="620" y="128" text-anchor="middle">OG service</text><text x="620" y="146" text-anchor="middle" class="t-sub">share cards</text></g>
+        <path d="M100 160v38" class="wire" marker-end="url(#a2)"/><path d="M330 160v38" class="wire" marker-end="url(#a2)"/><path d="M470 160v38" class="wire" marker-end="url(#a2)"/>
+        <g class="node" tabindex="0" data-note="PostgreSQL with 108 Prisma models. Full-text and trigram search. Migrations are additive-first because real users depend on this data."><rect x="10" y="200" width="200" height="56"/><text x="110" y="225" text-anchor="middle">PostgreSQL</text><text x="110" y="243" text-anchor="middle" class="t-sub">108 models · tsvector</text></g>
+        <g class="node" tabindex="0" data-note="Dragonfly (Redis-compatible) for cache, pub/sub and queues. A worker process handles digests, reminders and imports."><rect x="230" y="200" width="200" height="56"/><text x="330" y="225" text-anchor="middle">Dragonfly + worker</text><text x="330" y="243" text-anchor="middle" class="t-sub">cache · pub/sub · jobs</text></g>
+        <g class="node" tabindex="0" data-note="Cloudflare R2 for media: presigned uploads, mandatory EXIF stripping, image variants written in one transaction."><rect x="450" y="200" width="260" height="56"/><text x="580" y="225" text-anchor="middle">Cloudflare R2 media</text><text x="580" y="243" text-anchor="middle" class="t-sub">presigned · EXIF strip · variants</text></g>
       </svg>
-      <figcaption><b>Figure 2.</b> MedExtract application circuit. <span class="fig-note mono" aria-live="polite">Select a block.</span></figcaption>
+      <figcaption><b>Figure 2.</b> RC Paddock, deployed on Coolify. <span class="fig-note mono" aria-live="polite">Select a block.</span></figcaption>
     </figure>
-    <table class="spec">
-      <caption class="sr">MedExtract characteristics</caption>
-      <tbody>
-        <tr><th scope="row">Stack</th><td>Python, FastAPI, LangChain, LangGraph, AWS Bedrock, PostgreSQL, pgvector</td></tr>
-        <tr><th scope="row">Domain</th><td>Insurance underwriting / medical records</td></tr>
-        <tr><th scope="row">Quality gate</th><td>Systematic evaluation of extraction and agent answers</td></tr>
-      </tbody>
-    </table>
+    <div class="ask">
+      <h4 class="mono">Ask me about</h4>
+      <ul>
+        <li>Why money, orders and commissions each live in one shared state machine</li>
+        <li>Turning a single-hobby site into land, air and sea &ldquo;spaces&rdquo; without forking the schema</li>
+        <li>Letting ChatGPT write to a user&rsquo;s data safely: OAuth discovery, scopes, add-only tools</li>
+        <li>The 25 hard rules in the repo, and the story behind each one</li>
+      </ul>
+    </div>
   </article>
 
-  <article class="app">
+  <!-- 3.2 NIGHT SHIFT -->
+  <article class="app" id="night-shift">
     <header class="app-head">
-      <p class="mono app-tag">APP 3.2 · Platform / MLOps</p>
-      <h3>AI Infrastructure Template</h3>
-      <p>A self-hosted platform for building AI products properly: prompt versioning, evaluation and scorecards,
-        tracing, response caching to cut cost, and full observability. Works with multiple LLM providers.</p>
+      <p class="mono app-tag">APP 3.2 · Agent orchestration · weekly, unattended</p>
+      <h3>The night shift</h3>
+      <p>At 2&nbsp;AM on Sundays, a headless Claude Code session works on RC Paddock while I sleep. It fixes what broke,
+        re-measures last week&rsquo;s changes and ships to production, then posts a report to Discord. The interesting part
+        is everything that stops it from doing damage.</p>
     </header>
     <figure class="fig fig-app">
-      <svg viewBox="0 0 720 240" role="img" aria-label="AI Infrastructure Template: an application calls a FastAPI gateway, which consults a prompt registry and a response cache, then routes to multiple LLM providers. Traces and metrics flow to Prometheus, Grafana and Loki; evaluations produce scorecards.">
+      <svg viewBox="0 0 720 250" role="img" aria-label="The night shift loop: a scheduler starts a runner, which prepares a fresh worktree and starts the agent. Every tool call passes a PreToolUse guard. Every push passes a pre-push policy check, then CI, then deploys to production. Afterwards the runner audits the commits, probes production health and reports to Discord. A PAUSE file is a kill switch.">
         <defs><marker id="a3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" class="fill-ink"/></marker></defs>
-        <g class="node" tabindex="0" data-note="Any product that needs an LLM calls one stable interface instead of a vendor SDK.">
-          <rect x="10" y="90" width="100" height="60" class="blk-ghost"/><text x="60" y="125" text-anchor="middle">Your app</text></g>
-        <g class="node node-hot" tabindex="0" data-note="FastAPI gateway: one door for every model call, so versioning, caching, tracing and evals happen in one place.">
-          <rect x="160" y="80" width="150" height="80"/><text x="235" y="115" text-anchor="middle">Gateway</text><text x="235" y="134" text-anchor="middle" class="t-sub">FastAPI · Docker</text></g>
-        <g class="node" tabindex="0" data-note="Prompts are versioned like code, so a regression can be traced to the exact prompt change.">
-          <rect x="160" y="10" width="150" height="44"/><text x="235" y="37" text-anchor="middle">Prompt registry</text></g>
-        <g class="node" tabindex="0" data-note="Response caching avoids paying twice for the same answer.">
-          <rect x="160" y="186" width="150" height="44"/><text x="235" y="213" text-anchor="middle">Response cache</text></g>
-        <g class="node" tabindex="0" data-note="Multi-provider routing, including AWS Bedrock, so no single vendor is load-bearing.">
-          <rect x="370" y="90" width="120" height="60"/><text x="430" y="117" text-anchor="middle">LLM providers</text><text x="430" y="135" text-anchor="middle" class="t-sub">Bedrock · others</text></g>
-        <g class="node" tabindex="0" data-note="Prometheus metrics, Loki logs, Grafana dashboards: cost, latency and errors are visible, not guessed.">
-          <rect x="550" y="40" width="160" height="60"/><text x="630" y="67" text-anchor="middle">Observability</text><text x="630" y="85" text-anchor="middle" class="t-sub">Prometheus · Grafana · Loki</text></g>
-        <g class="node" tabindex="0" data-note="Evaluation frameworks and scorecards grade model output, so quality is a number on a dashboard.">
-          <rect x="550" y="140" width="160" height="60"/><text x="630" y="167" text-anchor="middle">Evals &amp; scorecards</text><text x="630" y="185" text-anchor="middle" class="t-sub">tracing · grading</text></g>
-        <path d="M110 120h48M310 120h58" class="wire" marker-end="url(#a3)"/>
-        <path d="M235 54v24M235 186v-24" class="wire"/>
-        <path d="M490 110 548 75M490 130 548 165" class="wire wire-dash" marker-end="url(#a3)"/>
+        <g class="node" tabindex="0" data-note="Windows Task Scheduler. It used to run nightly; I moved it to weekly once the site was in good shape. That was a product call, not a technical one."><rect x="10" y="40" width="120" height="56" class="blk-ghost"/><text x="70" y="64" text-anchor="middle">Scheduler</text><text x="70" y="82" text-anchor="middle" class="t-sub">Sun 02:00</text></g>
+        <g class="node" tabindex="0" data-note="The runner owns the run. It rescues leftover work, resets a separate worktree, resumes after reboots or usage limits, and enforces the deadlines: no new work after 08:00, everything shipped by 09:00, killed at 09:30."><rect x="170" y="40" width="130" height="56"/><text x="235" y="64" text-anchor="middle">Runner</text><text x="235" y="82" text-anchor="middle" class="t-sub">worktree · deadlines</text></g>
+        <g class="node" tabindex="0" data-note="A headless Claude Code session with a written brief: prod fixes first, then due re-measures, then small measurable improvements. Shipping nothing beats shipping clutter."><rect x="340" y="40" width="130" height="56"/><text x="405" y="64" text-anchor="middle">Agent</text><text x="405" y="82" text-anchor="middle" class="t-sub">Claude Code</text></g>
+        <g class="node node-hot" tabindex="0" data-note="A PreToolUse hook checks every command, edit and MCP call against policy.mjs before it runs. It fails closed. The guardrails are a protected path, so the agent cannot edit them. Try it in section 4."><rect x="510" y="40" width="200" height="56"/><text x="610" y="64" text-anchor="middle">Guard (every tool call)</text><text x="610" y="82" text-anchor="middle" class="t-sub">policy.mjs · fail-closed</text></g>
+        <path d="M130 68h38" class="wire" marker-end="url(#a3)"/><path d="M300 68h38" class="wire" marker-end="url(#a3)"/><path d="M470 68h38" class="wire" marker-end="url(#a3)"/>
+        <path d="M610 96v40" class="wire" marker-end="url(#a3)"/>
+        <g class="node" tabindex="0" data-note="Pre-push gate. It catches what the hook cannot see, like a sed or a script changing a file. It re-checks protected paths, allows only additive migrations and caps a push at 4,000 changed lines so one ship stays reviewable."><rect x="510" y="138" width="200" height="56"/><text x="610" y="162" text-anchor="middle">Pre-push check</text><text x="610" y="180" text-anchor="middle" class="t-sub">additive · ≤4,000 lines</text></g>
+        <g class="node" tabindex="0" data-note="CI: integration tests against Postgres, schema build check, Lighthouse CI and Playwright."><rect x="340" y="138" width="130" height="56"/><text x="405" y="162" text-anchor="middle">CI</text><text x="405" y="180" text-anchor="middle" class="t-sub">tests · Lighthouse</text></g>
+        <g class="node" tabindex="0" data-note="Coolify deploys main. The agent may only push with exactly `git push origin HEAD:main`, a fast-forward, nothing else."><rect x="170" y="138" width="130" height="56"/><text x="235" y="162" text-anchor="middle">Production</text><text x="235" y="180" text-anchor="middle" class="t-sub">Coolify deploy</text></g>
+        <g class="node" tabindex="0" data-note="After the agent finishes, the runner (not the agent) audits every commit it shipped, probes prod health and posts the report, including a Needs you list for anything it was not allowed to do."><rect x="10" y="138" width="120" height="56"/><text x="70" y="162" text-anchor="middle">Audit + report</text><text x="70" y="180" text-anchor="middle" class="t-sub">health · Discord</text></g>
+        <path d="M510 166h-38" class="wire" marker-end="url(#a3)"/><path d="M340 166h-38" class="wire" marker-end="url(#a3)"/><path d="M170 166h-38" class="wire" marker-end="url(#a3)"/>
+        <g class="node" tabindex="0" data-note="If a PAUSE file exists in the control directory, nothing runs. The control directory is outside the repo, and the agent is not allowed to touch it."><rect x="155" y="214" width="160" height="30" class="blk-ghost"/><text x="235" y="234" text-anchor="middle">PAUSE = kill switch</text></g>
+        <path d="M235 214v-18" class="wire wire-dash"/>
       </svg>
-      <figcaption><b>Figure 3.</b> AI Infrastructure Template. <span class="fig-note mono" aria-live="polite">Select a block.</span></figcaption>
+      <figcaption><b>Figure 3.</b> One run, end to end. <span class="fig-note mono" aria-live="polite">Select a block.</span></figcaption>
     </figure>
-    <table class="spec">
-      <caption class="sr">AI Infrastructure Template characteristics</caption>
-      <tbody>
-        <tr><th scope="row">Stack</th><td>Python, FastAPI, Docker, Prometheus, Grafana, Loki, AWS Bedrock</td></tr>
-        <tr><th scope="row">Deployment</th><td>Self-hosted</td></tr>
-        <tr><th scope="row">Quality gate</th><td>Eval frameworks, tracing, scorecards</td></tr>
-      </tbody>
-    </table>
+    <div class="ask">
+      <h4 class="mono">Ask me about</h4>
+      <ul>
+        <li>Fail-closed vs fail-open, and why a guard that fails open is not a guard</li>
+        <li>The guard that blocked its own commit message, and why it now parses the payload instead of grepping it</li>
+        <li>Why the runner audits commits after the fact, when the agent already passed the hooks</li>
+        <li>Moving from nightly to weekly, and putting the site into &ldquo;passive mode&rdquo;</li>
+      </ul>
+    </div>
   </article>
 
+  <!-- 3.3 TALLY -->
   <article class="app">
     <header class="app-head">
-      <p class="mono app-tag">APP 3.3 · Product / Desktop + SaaS</p>
-      <h3>SpeakEasy</h3>
-      <p>Voice-to-text for developers. Push-to-talk on the desktop, clean formatted text out the other side
-        for AI chat tools, email and docs. Four context-aware modes, Stripe subscriptions, and a test suite
-        that does not let releases regress.</p>
+      <p class="mono app-tag">APP 3.3 · Correctness · self-hosted</p>
+      <h3>Tally</h3>
+      <p>A self-hosted envelope budget that replaces YNAB. It has bank sync, a real budget engine and reports, plus an MCP
+        server so an agent can work the budget. Replacing a finance tool means its numbers have to be identical, so I
+        built a checker that proves they are.</p>
     </header>
     <figure class="fig fig-app">
-      <svg viewBox="0 0 720 220" role="img" aria-label="SpeakEasy: push-to-talk audio from an Electron desktop app is transcribed with Whisper, formatted by one of four context modes, and pasted into the target app. A Next.js web app handles accounts and Stripe billing. 298 end-to-end tests gate every release.">
+      <svg viewBox="0 0 720 230" role="img" aria-label="Tally: banks sync through SimpleFIN into a sync stage, then a budget engine that feeds the web app and an MCP server for AI agents. A YNAB import is verified against the engine: 2,169 of 2,169 values match.">
         <defs><marker id="a4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" class="fill-ink"/></marker></defs>
-        <g class="node" tabindex="0" data-note="Hold a key, talk, let go. Nothing else to click.">
-          <rect x="10" y="30" width="110" height="56" class="blk-ghost"/><text x="65" y="63" text-anchor="middle">Push-to-talk</text></g>
-        <g class="node" tabindex="0" data-note="Electron desktop app, written in TypeScript.">
-          <rect x="160" y="30" width="110" height="56"/><text x="215" y="56" text-anchor="middle">Desktop</text><text x="215" y="73" text-anchor="middle" class="t-sub">Electron · TS</text></g>
-        <g class="node" tabindex="0" data-note="Speech-to-text with OpenAI Whisper.">
-          <rect x="310" y="30" width="100" height="56"/><text x="360" y="63" text-anchor="middle">Whisper</text></g>
-        <g class="node" tabindex="0" data-note="Four context-aware modes reshape raw transcript for its destination: AI chat, email, documents and more.">
-          <rect x="450" y="30" width="120" height="56"/><text x="510" y="56" text-anchor="middle">Formatter</text><text x="510" y="73" text-anchor="middle" class="t-sub">4 context modes</text></g>
-        <g class="node" tabindex="0" data-note="Clean text lands wherever you were typing.">
-          <rect x="610" y="30" width="100" height="56" class="blk-ghost"/><text x="660" y="63" text-anchor="middle">Target app</text></g>
-        <path d="M120 58h38M270 58h38M410 58h38M570 58h38" class="wire" marker-end="url(#a4)"/>
-        <g class="node" tabindex="0" data-note="Next.js web SaaS with PostgreSQL for accounts and Stripe for subscriptions.">
-          <rect x="160" y="130" width="250" height="44"/><text x="285" y="157" text-anchor="middle">Web: Next.js · PostgreSQL · Stripe</text></g>
-        <path d="M215 86v42" class="wire wire-dash"/>
-        <g class="node node-hot" tabindex="0" data-note="298 end-to-end tests. Releases do not go out red.">
-          <rect x="450" y="130" width="260" height="44"/><text x="580" y="157" text-anchor="middle">298 end-to-end tests gate releases</text></g>
+        <g class="node" tabindex="0" data-note="Banks connect through SimpleFIN Bridge: read-only, no developer approval needed, about $15 a year."><rect x="10" y="30" width="110" height="56" class="blk-ghost"/><text x="65" y="54" text-anchor="middle">Banks</text><text x="65" y="72" text-anchor="middle" class="t-sub">SimpleFIN</text></g>
+        <g class="node" tabindex="0" data-note="Every 6 hours: de-dupe against existing rows, clean payee names, auto-categorise, and queue new rows as Needs review."><rect x="160" y="30" width="120" height="56"/><text x="220" y="54" text-anchor="middle">Sync</text><text x="220" y="72" text-anchor="middle" class="t-sub">6h · de-dupe</text></g>
+        <g class="node" tabindex="0" data-note="Zero-based envelopes: Ready to Assign, rollover, cash vs credit overspending, credit-card payment categories, targets."><rect x="320" y="30" width="140" height="56"/><text x="390" y="54" text-anchor="middle">Budget engine</text><text x="390" y="72" text-anchor="middle" class="t-sub">envelopes · targets</text></g>
+        <g class="node" tabindex="0" data-note="Web app: budget, registers, reconcile, reports and net worth."><rect x="500" y="10" width="210" height="44" class="blk-ghost"/><text x="605" y="37" text-anchor="middle">Web app</text></g>
+        <g class="node" tabindex="0" data-note="MCP server (Streamable HTTP): 12 read tools, 6 write tools, read-only SQL, scoped API tokens. Every agent write lands in the activity log."><rect x="500" y="66" width="210" height="44"/><text x="605" y="86" text-anchor="middle">MCP for agents</text><text x="605" y="101" text-anchor="middle" class="t-sub">12 read · 6 write · audited</text></g>
+        <path d="M120 58h38" class="wire" marker-end="url(#a4)"/><path d="M280 58h38" class="wire" marker-end="url(#a4)"/><path d="M460 50 498 34" class="wire" marker-end="url(#a4)"/><path d="M460 66 498 86" class="wire" marker-end="url(#a4)"/>
+        <g class="node" tabindex="0" data-note="One-shot import of a whole YNAB budget through YNAB's API."><rect x="160" y="160" width="120" height="50" class="blk-ghost"/><text x="220" y="190" text-anchor="middle">YNAB import</text></g>
+        <g class="node node-hot" tabindex="0" data-note="pnpm verify:ynab compares every month, category and account against YNAB's own numbers. 2,169 of 2,169 match."><rect x="320" y="160" width="250" height="50"/><text x="445" y="190" text-anchor="middle">Parity check: 2,169 / 2,169</text></g>
+        <path d="M280 185h38" class="wire" marker-end="url(#a4)"/>
+        <path d="M390 86v72" class="wire wire-dash"/>
       </svg>
-      <figcaption><b>Figure 4.</b> SpeakEasy. <span class="fig-note mono" aria-live="polite">Select a block.</span></figcaption>
+      <figcaption><b>Figure 4.</b> Tally. <span class="fig-note mono" aria-live="polite">Select a block.</span></figcaption>
     </figure>
-    <table class="spec">
-      <caption class="sr">SpeakEasy characteristics</caption>
-      <tbody>
-        <tr><th scope="row">Stack</th><td>Electron, Next.js, TypeScript, PostgreSQL, Stripe, OpenAI Whisper</td></tr>
-        <tr><th scope="row">E2E tests</th><td class="mono">298</td></tr>
-        <tr><th scope="row">Billing</th><td>Stripe subscriptions</td></tr>
-      </tbody>
-    </table>
+    <div class="ask">
+      <h4 class="mono">Ask me about</h4>
+      <ul>
+        <li>How you prove a rewrite is right when the reference system is a black box</li>
+        <li>Which YNAB edge cases (credit-card overspending) took the longest to match</li>
+        <li>Giving an AI write access to money: scoped tokens and an activity log</li>
+      </ul>
+    </div>
   </article>
 
   <h3 class="h-sub">3.4 Other applications</h3>
   <table class="spec spec-wide">
-    <thead><tr><th scope="col">Part</th><th scope="col">Function</th><th scope="col">Stack</th><th scope="col">Status</th></tr></thead>
+    <thead><tr><th scope="col">Part</th><th scope="col">Function</th><th scope="col">Stack</th></tr></thead>
     <tbody>
-      <tr><th scope="row">rc-paddock.com</th><td>Community platform for RC racers: garages, marketplace, setups, places, events.</td><td>Full-stack</td><td><a href="https://rc-paddock.com" target="_blank" rel="noopener">Live, real users ↗</a></td></tr>
-      <tr><th scope="row">Second Brain</th><td>Captures thoughts via Discord, classifies them, finds them again with semantic search. Digests, confidence scoring.</td><td>TypeScript, Node, Postgres, pgvector, Discord.js</td><td>Open source</td></tr>
-      <tr><th scope="row">Resume Maker</th><td>Personal job-search pipeline: finds postings, tailors applications, pre-fills forms. Nothing is submitted without a human yes.</td><td>React, Express, Postgres, TypeScript, Coolify</td><td>In use</td></tr>
+      <tr><th scope="row">Job-search pipeline</th><td>Agents find postings across ten applicant-tracking systems, screen them for fit, tailor a résumé
+        and list what it can&rsquo;t honestly claim, then pre-fill the form. A human approves every send.</td><td>React, Express, Postgres, Playwright, Claude</td></tr>
+      <tr><th scope="row">MedExtract</th><td>Structured data from messy medical records for underwriting, with a conversational agent and systematic evals.</td><td>Python, FastAPI, LangGraph, Bedrock, pgvector</td></tr>
+      <tr><th scope="row">SpeakEasy</th><td>Push-to-talk voice to formatted text for AI coding tools. Desktop app plus a SaaS with Stripe billing, covered by 298 e2e tests.</td><td>Electron, Next.js, Postgres, Stripe, Whisper</td></tr>
+      <tr><th scope="row">Second Brain</th><td>Captures thoughts through Discord, classifies them and finds them again with semantic search.</td><td>TypeScript, Postgres, pgvector, Discord.js</td></tr>
     </tbody>
   </table>
+</section>
+
+<!-- ───────────── GUARDRAIL DEMO ───────────── -->
+<section class="sheet" id="guardrail" aria-labelledby="guard-h">
+  <h2 class="h-sec h-big" id="guard-h"><span class="num">4</span> Test circuit: the guardrail</h2>
+  <p class="sec-intro">These are the rules from Figure 3, ported to run in your browser. Pick an action the night shift
+    might try, or type your own, and the policy decides before anything runs.</p>
+  <div class="gd" data-guard>
+    <div class="gd-in">
+      <div class="gd-tabs" role="tablist" aria-label="Action type">
+        <button type="button" role="tab" aria-selected="true" data-mode="cmd">Shell command</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="path">Edit a file</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="sql">Migration SQL</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="mcp">MCP call</button>
+      </div>
+      <label class="sr" for="gd-input">Action to check</label>
+      <textarea id="gd-input" class="mono" rows="3" spellcheck="false"></textarea>
+      <p class="gd-presets-label mono">Try one:</p>
+      <div class="gd-presets" data-presets></div>
+    </div>
+    <div class="gd-out" aria-live="polite">
+      <p class="gd-verdict mono" data-verdict>…</p>
+      <p class="gd-reason" data-reason></p>
+      <p class="gd-src mono">Ported from <b>tools/daily-loop/policy.mjs</b> (simplified: host-specific paths and addresses removed).</p>
+    </div>
+  </div>
 </section>
 
 <!-- ───────────── PINOUT / RATINGS ───────────── -->
 <section class="sheet two-col" aria-label="Pinout and ratings">
   <div id="pinout">
-    <h2 class="h-sec h-big"><span class="num">4</span> Pin descriptions</h2>
+    <h2 class="h-sec h-big"><span class="num">5</span> Pin descriptions</h2>
     <table class="spec pins-table">
       <thead><tr><th scope="col">Pin</th><th scope="col">Group</th><th scope="col">Signals</th></tr></thead>
       <tbody>
-        <tr><td class="mono">1–6</td><th scope="row">Languages</th><td>TypeScript, JavaScript, Python, C#/.NET, SQL, HTML/CSS</td></tr>
-        <tr><td class="mono">7–12</td><th scope="row">Front-end</th><td>Angular, React, Next.js, RxJS/NgRx, Tailwind, Playwright</td></tr>
-        <tr><td class="mono">13–19</td><th scope="row">Back-end</th><td>Node, NestJS, Express, FastAPI, gRPC, REST, GraphQL</td></tr>
-        <tr><td class="mono">20–27</td><th scope="row">AI</th><td>LangChain, LangGraph, Bedrock, OpenAI API, RAG, pgvector, prompt engineering, evals</td></tr>
-        <tr><td class="mono">28–32</td><th scope="row">Data</th><td>PostgreSQL, MongoDB, SQL Server, Prisma, Redis</td></tr>
-        <tr><td class="mono">33–42</td><th scope="row">Infra</th><td>Docker, Kubernetes, Kafka, ArgoCD, GitHub Actions, AWS, Azure, Prometheus, Grafana, Coolify</td></tr>
+        <tr><td class="mono">1–6</td><th scope="row">Languages</th><td>TypeScript, Python, C#/.NET, SQL, JavaScript, HTML/CSS</td></tr>
+        <tr><td class="mono">7–14</td><th scope="row">Agents</th><td>Claude Code (hooks, headless runs), MCP servers, OAuth 2.1, LangGraph, Bedrock, RAG, pgvector, evals</td></tr>
+        <tr><td class="mono">15–21</td><th scope="row">Back-end</th><td>NestJS, GraphQL, Express, FastAPI, Prisma, gRPC, Kafka</td></tr>
+        <tr><td class="mono">22–27</td><th scope="row">Front-end</th><td>Angular, React, Next.js, Capacitor, RxJS/NgRx, Tailwind</td></tr>
+        <tr><td class="mono">28–31</td><th scope="row">Data</th><td>PostgreSQL, Redis/Dragonfly, SQL Server, MongoDB</td></tr>
+        <tr><td class="mono">32–40</td><th scope="row">Ops</th><td>Docker, Kubernetes, Coolify, GitHub Actions, Cloudflare R2, AWS, Azure, Playwright, Lighthouse CI</td></tr>
       </tbody>
     </table>
   </div>
   <div id="ratings">
-    <h2 class="h-sec h-big"><span class="num">5</span> Absolute maximum ratings</h2>
-    <p class="sec-intro">Operating outside these limits may cause permanent damage to the project.</p>
+    <h2 class="h-sec h-big"><span class="num">6</span> Absolute maximum ratings</h2>
+    <p class="sec-intro">Limits the night shift cannot exceed. Each one is enforced in code.</p>
     <table class="spec ratings">
-      <thead><tr><th scope="col">Parameter</th><th scope="col" class="r">Rating</th></tr></thead>
+      <thead><tr><th scope="col">Parameter</th><th scope="col" class="r">Max</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Untested features shipped</th><td class="mono r">0</td></tr>
-        <tr><th scope="row">LLM output trusted without an eval</th><td class="mono r">0</td></tr>
-        <tr><th scope="row">Deploys nobody can roll back</th><td class="mono r">0</td></tr>
-        <tr><th scope="row">Working location</th><td class="mono r">Remote</td></tr>
-        <tr><th scope="row">Operating time zone</th><td class="mono r">UTC−6</td></tr>
+        <tr><th scope="row">Lines changed per push</th><td class="mono r">4,000</td></tr>
+        <tr><th scope="row">Destructive migrations</th><td class="mono r">0</td></tr>
+        <tr><th scope="row">Edits to its own guardrails</th><td class="mono r">0</td></tr>
+        <tr><th scope="row">Force pushes</th><td class="mono r">0</td></tr>
+        <tr><th scope="row">New work started after</th><td class="mono r">08:00</td></tr>
       </tbody>
     </table>
   </div>
@@ -321,13 +344,13 @@
 
 <!-- ───────────── REVISION HISTORY ───────────── -->
 <section class="sheet" id="revisions" aria-labelledby="rev-h">
-  <h2 class="h-sec h-big" id="rev-h"><span class="num">6</span> Revision history</h2>
+  <h2 class="h-sec h-big" id="rev-h"><span class="num">7</span> Revision history</h2>
   <table class="spec spec-wide revs">
     <thead><tr><th scope="col">Rev</th><th scope="col">Date</th><th scope="col">Change</th></tr></thead>
     <tbody>
-      <tr><td class="mono">6.0</td><td class="mono">Feb 2026–now</td><td><b>AI tooling, Veterans United Home Loans</b> (via a consulting company). Building AI tooling in the home-loan world.</td></tr>
-      <tr><td class="mono">5.0</td><td class="mono">Aug 2021–</td><td><b>Senior Software Engineer, KBX Technology Solutions.</b> Helped turn a legacy transportation platform into TMS 2.0, a scalable SaaS app: Angular, TypeScript, .NET/C#, Kubernetes, Kafka, weekly production deploys via GitHub Actions. Bid analysis, order management, pricing tools.</td></tr>
-      <tr><td class="mono">4.0</td><td class="mono">Jan 2017–Jul 2021</td><td><b>Advanced Programmer Analyst, QAT Global.</b> HIPAA-compliant healthcare apps in .NET/C#, including a risk-assessment platform and a home sleep-apnea testing system. Migrated an enterprise app from AWS to Azure solo, zero downtime.</td></tr>
+      <tr><td class="mono">6.0</td><td class="mono">Feb 2026–now</td><td><b>AI tooling, Veterans United Home Loans</b> (via a consulting company).</td></tr>
+      <tr><td class="mono">5.0</td><td class="mono">Aug 2021–</td><td><b>Senior Software Engineer, KBX Technology Solutions.</b> Helped turn a legacy transportation platform into TMS 2.0, a scalable SaaS app: Angular, TypeScript, .NET/C#, Kubernetes, Kafka, weekly production deploys via GitHub Actions.</td></tr>
+      <tr><td class="mono">4.0</td><td class="mono">Jan 2017–Jul 2021</td><td><b>Advanced Programmer Analyst, QAT Global.</b> HIPAA-compliant healthcare apps in .NET/C#. Migrated an enterprise app from AWS to Azure solo, with zero downtime.</td></tr>
       <tr><td class="mono">3.0</td><td class="mono">Aug 2014–Aug 2015</td><td><b>IT Technician, Iowa State University.</b> 3,000+ campus systems; promoted to head technician.</td></tr>
       <tr><td class="mono">2.0</td><td class="mono">May 2012–Dec 2016</td><td><b>Intern, QAT Global.</b> Wrote test suites for a HIPAA-compliant platform, then automated my way into development.</td></tr>
       <tr><td class="mono">1.0</td><td class="mono">2012–2016</td><td><b>B.S. Management Information Systems, Iowa State University.</b></td></tr>
@@ -335,23 +358,18 @@
   </table>
 </section>
 
-<!-- ───────────── ORDERING ───────────── -->
-<section class="sheet" id="ordering" aria-labelledby="ord-h">
-  <h2 class="h-sec h-big" id="ord-h"><span class="num">7</span> Ordering information</h2>
-  <table class="spec spec-wide order">
-    <thead><tr><th scope="col">Part number</th><th scope="col">Configuration</th><th scope="col">Best for</th><th scope="col"><span class="sr">Contact</span></th></tr></thead>
-    <tbody>
-      <tr class="order-main"><td class="mono">RS-2027-FT</td><td><b>Senior software engineer</b>, full-time, remote</td><td>Teams shipping full-stack or AI products</td><td><a href="mailto:ryan.stephens15@gmail.com?subject=RS-2027-FT%20%E2%80%94%20senior%20role">Order ↗</a></td></tr>
-      <tr><td class="mono">RS-2027-AI</td><td>AI &amp; workflow automation, fixed scope, fixed price</td><td>Businesses with repetitive work to remove</td><td><a href="mailto:ryan.stephens15@gmail.com?subject=RS-2027-AI%20%E2%80%94%20automation">Order ↗</a></td></tr>
-      <tr><td class="mono">RS-2027-TU</td><td>1:1 programming tutoring, online</td><td>Students and career-changers</td><td><a href="mailto:ryan.stephens15@gmail.com?subject=RS-2027-TU%20%E2%80%94%20tutoring">Order ↗</a></td></tr>
-    </tbody>
-  </table>
-  <p class="contact-line mono"><a href="mailto:ryan.stephens15@gmail.com">ryan.stephens15@gmail.com</a> · <a href="https://linkedin.com/in/ryan-stephens15" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/ryan-stephens" target="_blank" rel="noopener">GitHub</a></p>
+<!-- ───────────── CONTACT ───────────── -->
+<section class="sheet" id="contact" aria-labelledby="ct-h">
+  <h2 class="h-sec h-big" id="ct-h"><span class="num">8</span> Contact</h2>
+  <div class="contact">
+    <p class="contact-lead">If anything on this sheet made you want to ask &ldquo;how did you&hellip;?&rdquo;, that&rsquo;s the conversation I&rsquo;m hoping for.</p>
+    <p class="contact-line mono"><a href="mailto:ryan.stephens15@gmail.com">ryan.stephens15@gmail.com</a> · <a href="https://linkedin.com/in/ryan-stephens15" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/ryan-stephens" target="_blank" rel="noopener">GitHub</a> · <a href="public/Ryan-Stephens-Resume.pdf" download>Résumé PDF</a></p>
+  </div>
 </section>
 </main>
 
 <footer class="sheet foot mono">
-  <p>RS-2027 · Rev. 2027.1 · &copy; <span data-year>2027</span> Ryan Stephens</p>
+  <p>RS-2027 · Rev. 2027.2 · &copy; <span data-year>2027</span> Ryan Stephens</p>
   <p>Information furnished is believed to be accurate and reliable. Plain HTML, one stylesheet, one small script, zero trackers. Prints as a datasheet.</p>
 </footer>
 

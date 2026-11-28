@@ -7,15 +7,18 @@ consultant, tutor, and tech-help human — all in one page.
 
 ## What it is
 
-The site is written up as an **engineering datasheet** for part "RS-2027":
-a functional block diagram, features, application circuits (projects as
-clickable architecture schematics), pin descriptions (skills), absolute maximum
-ratings, revision history (experience) and ordering information (ways to work
-together). It prints as a real datasheet (Ctrl/Cmd+P).
+The site is written up as an **engineering datasheet** for part "RS-2027". Its job
+is to start conversations an interviewer wants to have: every system on it is real,
+has a clickable architecture schematic, and an "Ask me about" list of talking points.
 
-The "Measured on your visit" panel is real: it reads the visitor's own
-Performance API (TTFB, bytes, requests, third-party requests, JS shipped).
+- **3.1 RC Paddock** — the production platform (rc-hub repo)
+- **3.2 The night shift** — the unattended weekly agent run and its guardrails
+- **3.3 Tally** — YNAB replacement with a 2,169/2,169 parity check
+- **4 Guardrail demo** — `script.js` ports the rules of `rc-hub/tools/daily-loop/policy.mjs`
+  to the browser. Host-specific paths, addresses and owner overrides are removed;
+  keep it that way when syncing changes, because this repo is public.
 
+The "Measured on your visit" panel reads the visitor's own Performance API.
 Plain HTML, one stylesheet, one small script, self-hosted IBM Plex fonts
 (SIL OFL 1.1, in `fonts/`). No framework, no build step, no trackers.
 
