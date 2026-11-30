@@ -1,0 +1,24 @@
+{
+  "name": "portfolio-2027",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "build:car": "node tools/blender/build-car.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d": "^0.21.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@types/three": "^0.187.0",
+    "tweakpane": "^4.0.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vite-plugin-wasm": "^3.6.0"
+  }
+}

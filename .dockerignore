@@ -1,4 +1,5 @@
 .git
-.gitignore
-README.md
+node_modules
+dist
+.playwright-mcp
 *.muse-github-snapshot-sync.json

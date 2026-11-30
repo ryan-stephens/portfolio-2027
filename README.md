@@ -1,96 +1,99 @@
-# portfolio-2027 — Ryan Stephens
+# portfolio-2027 — Night Circuit
 
-A fresh, from-scratch portfolio for Ryan Stephens: senior software engineer,
-consultant, tutor, and tech-help human — all in one page.
+Ryan Stephens' portfolio as a drivable night race through the Ardennes. You
+start on the grid, the five start lights go out, and you drive a neon-lit
+forest circuit with ~30 m of elevation change — a hairpin, a plunge into a
+left-right compression and a steep climb to a blind crest, a long uphill
+straight, a flat-out return leg. Each sector of the lap is a chapter:
+**Experience → Projects → Skills**, with the contact card waiting under the
+LED canopy near the end of the lap.
 
-**Live site (once deployed):** https://ryan-stephens.dev/
+Anyone who doesn't want to drive can use **Pit wall** (all content as a plain
+page) or **Autopilot** (the car drives itself while you read).
 
-## What it is
-
-A single static page — plain HTML, CSS, and JavaScript. No database, no build
-step, no chatbot, no external fonts or CDN. It loads fast, works offline, and
-there is almost nothing that can break at deploy time.
-
-### Sections
-
-- **Hero** — "I solve a lot of different kinds of problems", plus a
-  "pick your problem" chooser that jumps to the right card
-- **Four ways to work with me**
-  1. **Hire me** — Senior Software Engineer, full-time, remote
-  2. **Consult with me** — AI / workflow automation, fixed deliverables
-  3. **Learn with me** — personal tutoring in computer science / programming
-  4. **Tech help** — fixing computers and untangling tech problems, remote-first
-- **Selected projects** — MedExtract, AI Infrastructure Template, SpeakEasy,
-  Second Brain, rc-paddock.com, Resume Maker (with a working category filter)
-- **Skills** — grouped by area, not a giant wall of badges
-- **Experience** — timeline drawn from Ryan's November 2025 résumé only
-- **About** — short and human
-- **Contact** — email, GitHub, LinkedIn, résumé download
-
-### Résumé
-
-`public/Ryan-Stephens-Resume.pdf` is the **November 2025** version of Ryan's
-résumé. The page labels it as such wherever it is linked, so it is never
-presented as current. To update it, replace that file with a newer PDF of the
-same name and redeploy.
-
-### Content rules (so the site stays honest)
-
-- No invented employers, titles, dates, metrics, testimonials, or clients.
-- The Veterans United work is described only as "building AI tooling in the
-  home-loan world, via a consulting company, since Feb 2026" — no title claimed.
-- KBX is listed as "Aug 2021 – present (as listed in my Nov 2025 résumé)"
-  because the KBX end date is not confirmed anywhere.
-
-## Run it locally
+## Run it
 
 ```bash
-# Option A — any static server
-python3 -m http.server 8000
-# then open http://localhost:8000
-
-# Option B — Docker (matches production)
-docker compose up --build
-# then open http://localhost:8080
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # type-check + production build into dist/
+npm run preview    # serve dist/ on http://localhost:4173
 ```
 
-## Deploy on Coolify (VPS)
+Append `?webgl` to the URL to force the WebGL 2 fallback renderer.
 
-The repo is built to be deployed as-is. No environment variables are needed.
+## Controls
 
-1. **In Coolify, add a new application:**
-   - Source: GitHub → `ryan-stephens/portfolio-2027`
-   - Branch: `main`
-   - Build pack / type: **Dockerfile** (or **Docker Compose** — both work;
-     the Dockerfile is the simpler path)
-2. **If you pick Dockerfile:**
-   - Dockerfile location: `./Dockerfile` (repo root)
-   - Port: `80`
-3. **If you pick Docker Compose:**
-   - Compose file: `./docker-compose.yml`
-   - Coolify will map the port itself; the `8080:80` line in the file is
-     only for local runs.
-4. **Domain:** add `ryan-stephens.dev` (and `www.ryan-stephens.dev` if wanted)
-   and let Coolify provision the Let's Encrypt certificate.
-5. **Deploy.** Every push to `main` redeploys automatically.
+| | Desktop | Gamepad | Phone |
+|---|---|---|---|
+| Drive | `W A S D` / arrows | sticks + triggers | on-screen pedals and steering pads |
+| Open info card | `P` / `Enter` | A / ✕ | tap **read more** |
+| Reset car | `R` | Y / △ | — (auto-recovers when flipped) |
+| Autopilot | `O` | — | **Autopilot** button |
+| Mute | `M` | — | 🔊 button |
 
-That is the whole deploy. The image is `nginx:alpine` serving static files.
+## Stack
 
-## Files
+- **three.js r187** with `WebGPURenderer` + TSL shaders. Uses WebGPU when the
+  browser has it and falls back to WebGL 2 automatically.
+- **Rapier 0.21** (`@dimforge/rapier3d`, WASM) with its ray-cast vehicle controller.
+- **Vite 8 + TypeScript**, `vite-plugin-wasm` for the physics module.
+- No other runtime dependencies. The world is generated in code: the track,
+  kerbs, floodlight pools, terrain, forest, LED signs and canopy. The car is a
+  ~190 KB glTF built by a Blender script (see below).
+- Sound is procedural Web Audio: no audio files.
 
-| File | What it is |
-| --- | --- |
-| `index.html` | The whole page |
-| `styles.css` | All styling (dark theme, responsive, accessible contrast) |
-| `script.js` | Scroll reveal, project filter, problem chooser, mobile menu |
-| `nginx.conf` | Static serving, caching, security headers, gzip |
-| `Dockerfile` | nginx:alpine image, exposes port 80 |
-| `docker-compose.yml` | Local run (`localhost:8080`) + Coolify Compose option |
-| `.dockerignore` | Keeps git/README out of the image |
-| `public/Ryan-Stephens-Resume.pdf` | Résumé download (Nov 2025 version) |
+## Layout
 
-## Contact
+```
+src/
+  layout.ts     circuit centreline [x, z, height], widths, sector positions
+  track.ts      road/kerb/runoff surface shader, barrier walls, physics colliders, lap progress
+  terrain.ts    forested valley that hugs the track, distant ridges, village lights, wind turbines
+  scenery.ts    sky, floodlights, grandstand, gantries + start lights, boards, LED canopy
+  car.ts        vehicle physics, gearbox/telemetry, loads the Blender-built car model
+  camera.ts     spring-damped chase camera + intro orbit
+  input.ts      keyboard, gamepad, touch (and optional tilt)
+  autopilot.ts  line-follower used for "Autopilot" and handling checks
+  audio.ts      procedural engine, tyre and wind sound
+  content.ts    every word the site says about Ryan
+  main.ts       boot, render pipeline (bloom + vignette), game loop, HUD, panels
+```
 
-- Email: ryan.stephens15@gmail.com
-- GitHub: https://github.com/ryan-stephens
-- LinkedIn: https://linkedin.com/in/ryan-stephens15
+To change what the site says, edit `src/content.ts` (panel text) and the
+`boards()` list in `src/scenery.ts` (trackside LED boards).
+
+## Deploy
+
+`Dockerfile` builds with Node and serves `dist/` with nginx (Coolify-ready).
+Vite emits content-hashed filenames, so `/assets/` is cached forever.
+
+## Design guardrails
+
+- Original circuit and car. The track is *inspired by* Spa-Francorchamps'
+  famous sequence but is not a replica of it. Don't add F1/FIA marks, real team
+  liveries or sponsor logos.
+- The content is honest: no invented employers, dates, metrics or testimonials.
+
+## Roadmap
+
+1. Car detail pass: livery decals, bargeboards, brake glow, number.
+2. **Recorded engine sound** to replace the synthesised one.
+3. **Pit lane + garages**: one garage per project, pull in to open it.
+4. **Lap leaderboard + ghost car** (small API + Postgres on Coolify).
+5. Tyre smoke, skid marks, sparks on wall contact.
+6. Performance pass on mid-range phones; quality tiers via GPU detection.
+7. Real-device QA: iPhone Safari, Android Chrome, low-end laptops.
+
+### Blender asset pipeline
+
+The car is generated by `tools/blender/build_car.py` — no hand modelling.
+
+```bash
+npm run build:car            # Blender (headless) → glTF → meshopt → public/models/car.glb
+npm run build:car -- preview # also renders preview PNGs into tools/blender/.out/
+```
+
+Set `BLENDER=/path/to/blender` if it isn't at the default Windows install path.
+Materials are named in Blender (`Paint`, `Accent`, `NeonCyan`, …) and swapped
+for the site's own shaders in `car.ts`, so neon stays HDR and the rain light blinks.
