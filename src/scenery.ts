@@ -1,10 +1,11 @@
 import * as THREE from 'three/webgpu';
 import {
   abs, color, floor, fract, hash, max, mix, normalize, positionLocal, positionWorld,
-  pow, sin, smoothstep, step, texture, time, uniform, uv, vec3, dot,
+  pow, sin, smoothstep, step, texture, time, uniform, uv, vec3, vec4, dot, instancedBufferAttribute,
 } from 'three/tsl';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Track } from './track';
-import { Terrain } from './terrain';
+import { Terrain, mulberry } from './terrain';
 import { POLE_SPACING } from './track';
 import { BARRIER_OFFSET, CANOPY_AT, SECTOR_MARKS } from './layout';
 import { BOARDS, BOARD_COLORS, type Board } from './content';
@@ -23,7 +24,8 @@ export interface Scenery {
   boards: BoardSpot[];
   /** 0–5 start lights lit; -1 = all off. */
   setStartLights(n: number): void;
-  update(dt: number): void;
+  /** Per frame; the car's position lets the crowd cheer as it passes. */
+  update(dt: number, carPos?: THREE.Vector3): void;
 }
 
 export function buildScenery(track: Track, quality: { high: boolean }): Scenery {
@@ -32,13 +34,17 @@ export function buildScenery(track: Track, quality: { high: boolean }): Scenery 
   group.add(sky());
   group.add(terrain.group);
   group.add(floodlights(track, terrain, quality.high));
-  group.add(grandstand(track));
+  const stand = grandstand(track, quality.high);
+  group.add(stand.group);
   group.add(canopy(track));
   const signs = boards(track, terrain);
   group.add(signs.group);
   const start = gantries(track);
   group.add(start.group);
-  return { group, boards: signs.spots, setStartLights: start.setLights, update: (dt) => terrain.update(dt) };
+  return { group, boards: signs.spots, setStartLights: start.setLights, update: (dt, carPos) => {
+    terrain.update(dt);
+    if (carPos) stand.update(dt, carPos);
+  } };
 }
 
 /** Equirectangular night environment for reflections on the car and water. */
@@ -160,7 +166,7 @@ function floodlights(track: Track, terrain: Terrain, cones: boolean): THREE.Grou
 // ------------------------------------------------------------------ skyline
 
 /** Main grandstand along the start/finish straight, built in the track's frame. */
-function grandstand(track: Track): THREE.Group {
+function grandstand(track: Track, high: boolean): { group: THREE.Group; update(dt: number, carPos: THREE.Vector3): void } {
   const g = new THREE.Group();
   const sm = track.at(0.025);
   // Pick the side with more room; build with local +x along the track, +z away from it.
@@ -193,7 +199,118 @@ function grandstand(track: Track): THREE.Group {
   const led = new THREE.Mesh(new THREE.BoxGeometry(len + 6, 0.18, 0.2), ledMat);
   led.position.set(0, 9.75, 1.6);
   g.add(led);
-  return g;
+  const fans = crowd(len, tiers, high);
+  g.add(fans.group);
+  const local = new THREE.Vector3();
+  return {
+    group: g,
+    update(dt, carPos) {
+      local.copy(carPos);
+      g.worldToLocal(local);
+      // Near the stand (within ~70 m of the front row), fans close to the car go wild.
+      const near = THREE.MathUtils.clamp(1 - (Math.abs(local.z) - 6) / 70, 0, 1) * (Math.abs(local.x) < len / 2 + 60 ? 1 : 0);
+      fans.carX.value = local.x;
+      fans.hype.value += (near - fans.hype.value) * Math.min(1, dt * 3);
+    },
+  };
+}
+
+/**
+ * The crowd: one instanced body, head and light stick per fan, all animated
+ * on the GPU. Idle fans sway; a Mexican wave rolls along the stand every so
+ * often; fans nearest the car jump and wave their sticks as it goes by.
+ */
+function crowd(len: number, tiers: number, high: boolean) {
+  const g = new THREE.Group();
+  const rand = mulberry(77);
+  const spacing = high ? 0.62 : 0.95;
+  type Fan = { x: number; y: number; z: number; k: number };
+  const fans: Fan[] = [];
+  for (let t = 1; t < tiers; t++) {
+    for (let x = -len / 2 + 1; x < len / 2 - 1; x += spacing * (0.8 + rand() * 0.5)) {
+      // A few empty seats and quieter blocks at the ends, so it reads as a real crowd.
+      const edge = Math.abs(x) / (len / 2);
+      if (rand() < 0.12 + Math.max(0, edge - 0.75) * 1.6) continue;
+      fans.push({ x, y: 0.55 * (t + 1), z: 4 + t * 1.2 + (rand() - 0.5) * 0.3, k: 0.88 + rand() * 0.22 });
+    }
+  }
+  const n = fans.length;
+  // Per-fan animation data: x along the stand, phase, tempo, and how excitable they are.
+  const data = new Float32Array(n * 4);
+  fans.forEach((f, i) => data.set([f.x, rand() * 6.283, 0.7 + rand() * 0.9, 0.4 + rand() * 0.6], i * 4));
+  const attr = new THREE.InstancedBufferAttribute(data, 4);
+  const a = instancedBufferAttribute(attr, 'vec4') as unknown as ReturnType<typeof vec4>;
+  const fanX = a.x, phase = a.y, tempo = a.z, excite = a.w;
+
+  const hype = uniform(0);
+  const carX = uniform(0);
+  // Idle sway, the rolling wave, and cheering near the car.
+  const sway = sin(time.mul(tempo).add(phase)).mul(0.04);
+  const wavePos = fract(time.mul(0.045)).mul(len + 120).sub(len / 2 + 60);
+  const wave = smoothstep(9, 0, abs(fanX.sub(wavePos)));
+  const cheer = hype.mul(smoothstep(45, 5, abs(fanX.sub(carX)))).mul(excite);
+  const jump = abs(sin(time.mul(tempo.mul(4).add(5)).add(phase))).mul(cheer).mul(0.32);
+  const lift = sway.add(wave.mul(0.45)).add(jump);
+  const bodyPos = positionLocal.add(vec3(0, lift, 0));
+
+  const body = mergeGeometries([
+    new THREE.CylinderGeometry(0.17, 0.22, 0.75, 6).translate(0, 0.375, 0),
+    new THREE.CylinderGeometry(0.07, 0.07, 0.2, 5).translate(0, 0.82, 0),
+  ]);
+  const bodyMat = new THREE.MeshStandardNodeMaterial({ roughness: 0.85 });
+  bodyMat.positionNode = bodyPos;
+  const headMat = new THREE.MeshStandardNodeMaterial({ roughness: 0.7 });
+  headMat.positionNode = bodyPos;
+  const bodies = new THREE.InstancedMesh(body, bodyMat, n);
+  const heads = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.13, 0).translate(0, 1.02, 0), headMat, n);
+  bodies.geometry.setAttribute('fan', attr);
+  heads.geometry.setAttribute('fan', attr);
+
+  // Light sticks: about a third of the crowd, swinging overhead, brighter when cheering.
+  const holders = fans.map((_, i) => i).filter(() => rand() < 0.33);
+  const stickData = new Float32Array(holders.length * 4);
+  holders.forEach((fi, j) => stickData.set(data.subarray(fi * 4, fi * 4 + 4), j * 4));
+  const sAttr = new THREE.InstancedBufferAttribute(stickData, 4);
+  const sa = instancedBufferAttribute(sAttr, 'vec4') as unknown as ReturnType<typeof vec4>;
+  const sCheer = hype.mul(smoothstep(45, 5, abs(sa.x.sub(carX)))).mul(sa.w);
+  const sWave = smoothstep(9, 0, abs(sa.x.sub(wavePos)));
+  const swing = sin(time.mul(sa.z.mul(1.6).add(sCheer.mul(5))).add(sa.y)).mul(sCheer.mul(0.5).add(0.18));
+  const sLift = sin(time.mul(sa.z).add(sa.y)).mul(0.04).add(sWave.mul(0.45))
+    .add(abs(sin(time.mul(sa.z.mul(4).add(5)).add(sa.y))).mul(sCheer).mul(0.32));
+  // Pivot the stick around the hand (at y = 0) so it swings like an arm.
+  const pl = positionLocal;
+  const sx = pl.x.add(pl.y.mul(swing));
+  const stickMat = new THREE.MeshBasicNodeMaterial();
+  stickMat.positionNode = vec3(sx.add(0.22), pl.y.add(1.05).add(sLift), pl.z.sub(0.05));
+  stickMat.colorNode = vec3(1, 1, 1).mul(sCheer.mul(2).add(1.6));
+  const sticks = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.42, 0.05).translate(0, 0.21, 0), stickMat, holders.length);
+  sticks.geometry.setAttribute('fan', sAttr);
+
+  const shirts = ['#00e5ff', '#ff2bd6', '#ffb000', '#2a2f45', '#3a3f58', '#e8e8f0', '#1b1e2b', '#7a3cff', '#c0303a'];
+  const skins = ['#f1c7a8', '#d9a27c', '#b37650', '#8a5634', '#5e3a22', '#3f2716'];
+  const sticksCol = ['#00e5ff', '#ff2bd6', '#ffb000', '#9dff3c'];
+  const c = new THREE.Color();
+  fans.forEach((f, i) => {
+    _m.compose(_v.set(f.x, f.y, f.z), _q.identity(), _s.set(f.k, f.k, f.k));
+    bodies.setMatrixAt(i, _m);
+    heads.setMatrixAt(i, _m);
+    // Team colours are popular; dark and white fill the rest.
+    const shirt = rand() < 0.4 ? shirts[Math.floor(rand() * 3)] : shirts[3 + Math.floor(rand() * 6)];
+    bodies.setColorAt(i, c.set(shirt).multiplyScalar(0.55));
+    heads.setColorAt(i, c.set(skins[Math.floor(rand() * skins.length)]).multiplyScalar(0.45));
+  });
+  holders.forEach((fi, j) => {
+    const f = fans[fi];
+    _m.compose(_v.set(f.x, f.y, f.z), _q.identity(), _s.set(1, 1, 1));
+    sticks.setMatrixAt(j, _m);
+    sticks.setColorAt(j, c.set(sticksCol[Math.floor(rand() * sticksCol.length)]));
+  });
+  for (const m of [bodies, heads, sticks]) {
+    m.frustumCulled = false; // vertices move in the shader
+    m.castShadow = false;
+    g.add(m);
+  }
+  return { group: g, hype, carX };
 }
 
 // ------------------------------------------------------------------ the LED canopy

@@ -476,7 +476,7 @@ async function boot() {
     const targetOrbit = phase === 'intro' ? 1 : 0;
     chase.orbitMix += (targetOrbit - chase.orbitMix) * Math.min(1, dt * (phase === 'intro' ? 2 : 1.1));
     chase.update(reducedMotion ? Math.min(dt, 0.016) : dt, car.position, car.forward(fwd), t.speed, offTrack && !reducedMotion);
-    scenery.update(paused ? 0 : dt);
+    scenery.update(paused ? 0 : dt, car.position);
 
     // Keep the shadow frustum on the car.
     moon.position.copy(car.position).add(shadowOffset);
