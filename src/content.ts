@@ -183,3 +183,43 @@ export const CONTACT: Section = {
 };
 
 export const ALL_SECTIONS: Section[] = [INTRO, ...SECTORS, CONTACT];
+
+export type BoardKind = 'experience' | 'project' | 'skill';
+
+/**
+ * Trackside LED boards: the headlines of the story, in lap order. `at` is the
+ * rough spot (fraction of the lap); scenery nudges each board to the
+ * straightest nearby approach so it can actually be read; on autopilot the
+ * camera glances at each one in slow motion.
+ */
+export interface Board {
+  at: number;
+  kind: BoardKind;
+  title: string;
+  sub: string;
+}
+
+export const BOARDS: Board[] = [
+  { at: 0.035, kind: 'experience', title: '2012 · QAT GLOBAL', sub: 'QA intern → developer' },
+  { at: 0.085, kind: 'experience', title: '2014 · IOWA STATE', sub: 'Head IT technician' },
+  { at: 0.14, kind: 'experience', title: '2017 · QAT GLOBAL', sub: 'Healthcare apps, .NET' },
+  { at: 0.21, kind: 'experience', title: '2021 · KBX', sub: 'Senior engineer, TMS 2.0' },
+  { at: 0.265, kind: 'experience', title: '2026 · VETERANS UNITED', sub: 'AI tooling' },
+  { at: 0.315, kind: 'project', title: 'MEDEXTRACT', sub: 'AI agent for underwriting' },
+  { at: 0.36, kind: 'project', title: 'AI INFRA TEMPLATE', sub: 'Self-hosted MLOps' },
+  { at: 0.405, kind: 'project', title: 'SPEAKEASY', sub: 'Voice-to-text SaaS' },
+  { at: 0.445, kind: 'project', title: 'SECOND BRAIN', sub: 'AI knowledge manager' },
+  { at: 0.49, kind: 'project', title: 'RC-PADDOCK.COM', sub: 'Community platform, live' },
+  { at: 0.525, kind: 'project', title: 'RESUME MAKER', sub: 'My job-search machine' },
+  { at: 0.61, kind: 'skill', title: 'TYPESCRIPT · PYTHON · C#', sub: 'Languages' },
+  { at: 0.67, kind: 'skill', title: 'ANGULAR · REACT · NEXT', sub: 'Front-end' },
+  { at: 0.73, kind: 'skill', title: 'NODE · NEST · FASTAPI', sub: 'Back-end & APIs' },
+  { at: 0.79, kind: 'skill', title: 'LANGGRAPH · BEDROCK · RAG', sub: 'AI & automation' },
+  { at: 0.835, kind: 'skill', title: 'DOCKER · K8S · KAFKA', sub: 'Infrastructure' },
+];
+
+export const BOARD_COLORS: Record<BoardKind, string> = {
+  experience: '#00e5ff',
+  project: '#ff2bd6',
+  skill: '#ffb000',
+};

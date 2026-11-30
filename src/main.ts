@@ -11,6 +11,7 @@ import { ChaseCamera } from './camera';
 import { Sound } from './audio';
 import { Autopilot } from './autopilot';
 import { ALL_SECTIONS, CONTACT, INTRO, SECTORS, type Section } from './content';
+import { initAnalytics, track as trackEvent } from './analytics';
 import { CANOPY_AT, ROAD_HALF_WIDTH, SECTOR_MARKS } from './layout';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -44,17 +45,28 @@ function sectionTag(sec: Section): string {
   return `SECTOR ${sec.tag.slice(1)}`;
 }
 
-function openSection(sec: Section) {
-  $('#panel-tag').textContent = sectionTag(sec);
+function openSection(sec: Section, tag = sectionTag(sec)) {
+  trackEvent('open-section', { section: sec.id });
+  $('#panel-tag').textContent = tag;
   $('#panel-title').textContent = sec.title;
   $('#panel-body').innerHTML = sec.body;
   showPanel();
 }
 
-function openPitWall() {
-  $('#panel-tag').textContent = 'PIT WALL';
+// A résumé PDF is optional: drop one at public/resume.pdf and a download link appears.
+let resumePdf: string | null = null;
+fetch('/resume.pdf', { method: 'HEAD' })
+  .then((r) => {
+    if (r.ok && (r.headers.get('content-type') ?? '').includes('pdf')) resumePdf = '/resume.pdf';
+  })
+  .catch(() => {});
+
+function openPitWall(from = 'hud') {
+  trackEvent('open-resume', { from });
+  $('#panel-tag').textContent = 'PIT WALL · RÉSUMÉ';
   $('#panel-title').textContent = 'Everything, no driving required';
-  $('#panel-body').innerHTML = ALL_SECTIONS.map(
+  const pdf = resumePdf ? `<p class="pdf"><a href="${resumePdf}" download>Download résumé (PDF) ↓</a></p>` : '';
+  $('#panel-body').innerHTML = pdf + ALL_SECTIONS.map(
     (s) => `<section><p class="tag">${sectionTag(s)}</p><h2>${s.title}</h2>${s.body}</section>`,
   ).join('');
   showPanel();
@@ -75,8 +87,10 @@ panel.addEventListener('click', (e) => {
 });
 $('#panel-close').addEventListener('click', closePanel);
 $('#panel-back').addEventListener('click', closePanel);
-$('#btn-skip').addEventListener('click', openPitWall);
-$('#btn-pitwall').addEventListener('click', openPitWall);
+$('#btn-skip').addEventListener('click', () => openPitWall('intro'));
+$('#btn-pitwall').addEventListener('click', () => openPitWall('hud'));
+$('#btn-contact').addEventListener('click', () => openSection(CONTACT));
+initAnalytics();
 
 // ------------------------------------------------------------------ boot
 
@@ -161,6 +175,10 @@ async function boot() {
   const input = new Input();
   const autopilot = new Autopilot(track);
   let autoOn = false;
+  /** Guided tour: autopilot drives one lap with the board glances, then shows contact info. */
+  let touring = false;
+  /** Simulation speed: drops for the autopilot's slow-motion pass of each board. */
+  let timeScale = 1;
   const sound = new Sound();
   if (coarse) input.bindTouch($('#touch'));
 
@@ -203,6 +221,18 @@ async function boot() {
   };
   $('#card-open').addEventListener('click', () => cardSection && openSection(cardSection));
 
+  // Trackside boards: which ones have been passed this lap (for analytics).
+  const boards = scenery.boards;
+  const boardIdx = boards.map((b) => Math.round(b.f * n) % n);
+  const boardSeen = new Set<number>();
+  /** Metres from the car to board i along the track (negative once passed). */
+  const aheadOf = (i: number) => {
+    let d = boardIdx[i] - idx;
+    if (d < -n / 2) d += n;
+    if (d > n / 2) d -= n;
+    return d * (track.length / n);
+  };
+
   input.on('open', () => {
     if (panel.open) return closePanel();
     if (phase === 'racing' && cardSection) openSection(cardSection);
@@ -218,10 +248,12 @@ async function boot() {
   $('#btn-mute').addEventListener('click', toggleMute);
 
   const setAuto = (on: boolean) => {
+    if (on && !autoOn) trackEvent('autopilot');
     autoOn = on;
     const b = $('#btn-auto');
     b.textContent = on ? '■ Take the wheel' : '▶ Autopilot';
     b.classList.toggle('on', on);
+    $('#touch').classList.toggle('auto', on);
   };
   $('#btn-auto').addEventListener('click', () => phase === 'racing' && setAuto(!autoOn));
   input.on('auto', () => phase === 'racing' && setAuto(!autoOn));
@@ -261,8 +293,10 @@ async function boot() {
     lightEls.forEach((el, i) => el.classList.toggle('on', i < k));
   };
 
-  const startRace = () => {
+  const startRace = (tour = false) => {
     if (phase !== 'intro') return;
+    touring = tour;
+    trackEvent(tour ? 'start-tour' : 'start-drive');
     sound.start();
     if (sound.muted) sound.setMuted(true);
     phase = 'countdown';
@@ -292,6 +326,7 @@ async function boot() {
     phase = 'racing';
     input.enabled = true;
     lapTime = 0;
+    if (touring) setAuto(true);
     const go = $('#go');
     go.textContent = 'LIGHTS OUT';
     go.classList.remove('show');
@@ -301,15 +336,20 @@ async function boot() {
   };
 
   const startBtn = $<HTMLButtonElement>('#btn-start');
-  startBtn.addEventListener('click', startRace);
+  startBtn.addEventListener('click', () => startRace(false));
+  const tourBtn = $<HTMLButtonElement>('#btn-tour');
+  tourBtn.addEventListener('click', () => startRace(true));
   setLoad(1, `Ready · ${backend}`);
   startBtn.disabled = false;
+  tourBtn.disabled = false;
   startBtn.focus();
 
   // Dev hook for automated checks.
   if (import.meta.env.DEV) {
     (window as unknown as Record<string, unknown>).__game = {
-      car, track, input, world, lightsOut, setAuto, autopilot,
+      car, track, input, world, lightsOut, setAuto, autopilot, boards, startRace,
+      get timeScale() { return timeScale; },
+      get touring() { return touring; },
       get phase() { return phase; },
       get lapTime() { return lapTime; },
       get best() { return best; },
@@ -336,7 +376,7 @@ async function boot() {
     const offTrack = Math.abs(lat) > ROAD_HALF_WIDTH + 1.4;
 
     if (!paused) {
-      acc += dt;
+      acc += dt * timeScale;
       while (acc >= PHYS_STEP) {
         const controls = autoOn && phase === 'racing' ? autopilot.update(car, idx) : input.controls;
         car.drive(controls, PHYS_STEP, offTrack);
@@ -370,6 +410,12 @@ async function boot() {
       if (crossed) {
         if (lapArmed) {
           const lap = lapTime;
+          trackEvent('lap', { auto: autoOn });
+          if (touring) {
+            touring = false;
+            trackEvent('tour-complete');
+            openSection(CONTACT, 'TOUR COMPLETE');
+          }
           if (!best || lap < best) {
             best = lap;
             localStorage.setItem('rs-best-lap-ardennes', String(Math.round(best)));
@@ -381,6 +427,7 @@ async function boot() {
         lapArmed = false;
         shownContact = false;
         sectorDone.fill(false);
+        boardSeen.clear();
       }
       // The grid slot sits at the end of sector 3; sectors only count once we cross the line.
       const s = !firstLapStarted ? -1 : f < SECTOR_MARKS[1] ? 0 : f < SECTOR_MARKS[2] ? 1 : 2;
@@ -397,6 +444,27 @@ async function boot() {
         el.classList.toggle('active', i === sector);
         el.classList.toggle('done', sectorDone[i] && i !== sector);
       });
+
+      // Boards: on autopilot, slow time and glance at each one so it can be read.
+      let glance = 0;
+      for (let i = 0; i < boards.length; i++) {
+        const a = aheadOf(i);
+        if (a < -30 || a > 140) continue;
+        if (!boardSeen.has(i) && a < 0) {
+          boardSeen.add(i);
+          trackEvent('board', { board: boards[i].board.title, auto: autoOn });
+        }
+        // 1 from 75 m out to 12 m out, easing in before and out after.
+        const w = a > 110 ? 0 : a > 75 ? (110 - a) / 35 : a > 12 ? 1 : Math.max(0, a / 12);
+        if (w > glance) {
+          glance = w;
+          chase.focus.copy(boards[i].panel);
+        }
+      }
+      if (!autoOn) glance = 0;
+      const ease = 1 - Math.exp(-dt * 3);
+      timeScale += (1 - 0.6 * glance - timeScale) * ease;
+      chase.focusMix += ((reducedMotion ? 0 : glance) - chase.focusMix) * ease;
 
       // Auto-recover from a flip, a tumble, or falling out of the world.
       if (car.isUpsideDown() || car.isTumbling() || car.position.y < track.samples[idx].p.y - 6) flippedFor += dt;
@@ -422,7 +490,7 @@ async function boot() {
     mmCar.setAttribute('cx', car.position.z.toFixed(1));
     mmCar.setAttribute('cy', (-car.position.x).toFixed(1));
 
-    sound.update(t, phase === 'racing' && !paused);
+    sound.update(t, phase === 'racing' && !paused, timeScale);
     pipeline.render();
   });
 }

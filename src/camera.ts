@@ -15,6 +15,9 @@ export class ChaseCamera {
   private orbit = 0;
   /** 0 = chase, 1 = cinematic orbit (grid / menus). */
   orbitMix = 1;
+  /** A point of interest (a trackside board) to glance towards, and how much (0–1). */
+  readonly focus = new THREE.Vector3();
+  focusMix = 0;
   /** Road height under a point, so the camera never dips into a crest. */
   groundAt: (p: THREE.Vector3) => number = () => -Infinity;
 
@@ -54,6 +57,17 @@ export class ChaseCamera {
     const orbitPos = carPos.clone().add(new THREE.Vector3(Math.cos(this.orbit) * 7.5, 2.0 + Math.sin(this.orbit * 0.7) * 0.6, Math.sin(this.orbit) * 7.5));
     const lookOrbit = carPos.clone().setY(carPos.y + 0.5);
 
+    // Glance: turn the view part of the way towards the board and swing the
+    // camera a little to that side, so the panel reads face-on for longer.
+    if (this.focusMix > 0.001) {
+      const g = this.focusMix;
+      lookChase.lerp(this.focus, 0.42 * g);
+      const toFocus = this.focus.clone().sub(carPos).setY(0);
+      const side = Math.sign(toFocus.x * -this.heading.z + toFocus.z * this.heading.x);
+      chase.addScaledVector(new THREE.Vector3(-this.heading.z, 0, this.heading.x), -side * 1.6 * g);
+      chase.y += 0.5 * g;
+    }
+
     const desired = chase.lerp(orbitPos, this.orbitMix);
     const lookAt = lookChase.lerp(lookOrbit, this.orbitMix);
 
@@ -78,7 +92,9 @@ export class ChaseCamera {
     this.camera.lookAt(this.look);
 
     const fov = 58 + Math.min(s / 80, 1) ** 1.3 * 14;
-    this.camera.fov = damp(this.camera.fov, THREE.MathUtils.lerp(fov, 50, this.orbitMix), 4, dt);
+    // A slight zoom while glancing helps the board text read.
+    const glanceFov = THREE.MathUtils.lerp(fov, 48, this.focusMix * 0.6);
+    this.camera.fov = damp(this.camera.fov, THREE.MathUtils.lerp(glanceFov, 50, this.orbitMix), 4, dt);
     this.camera.updateProjectionMatrix();
   }
 }

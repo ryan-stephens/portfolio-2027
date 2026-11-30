@@ -4,6 +4,10 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# Optional analytics (self-hosted Umami); set as build variables in Coolify.
+ARG VITE_UMAMI_SRC=""
+ARG VITE_UMAMI_WEBSITE_ID=""
+ENV VITE_UMAMI_SRC=$VITE_UMAMI_SRC VITE_UMAMI_WEBSITE_ID=$VITE_UMAMI_WEBSITE_ID
 RUN npm run build
 
 FROM nginx:1.27-alpine

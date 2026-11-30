@@ -8,8 +8,17 @@ straight, a flat-out return leg. Each sector of the lap is a chapter:
 **Experience → Projects → Skills**, with the contact card waiting under the
 LED canopy near the end of the lap.
 
-Anyone who doesn't want to drive can use **Pit wall** (all content as a plain
-page) or **Autopilot** (the car drives itself while you read).
+Anyone who doesn't want to drive has three ways in:
+
+- **Watch the tour** (start screen): autopilot drives one lap (~1½ min with the
+  countdown) and ends on the contact card.
+- **Autopilot** (any time): on autopilot, time slows (and the sound drops in
+  pitch and volume) while the camera glances at each trackside board. Boards
+  are auto-placed on the straightest nearby approach, clear of floodlight
+  poles. There's no glance or slow-mo while you're driving.
+- **Résumé** and **Contact** buttons, always in the HUD. Résumé opens the pit
+  wall (everything as a plain page). Drop a `public/resume.pdf` and a download
+  link appears there.
 
 ## Run it
 
@@ -71,6 +80,12 @@ To change what the site says, edit `src/content.ts` (panel text) and the
 
 `Dockerfile` builds with Node and serves `dist/` with nginx (Coolify-ready).
 Vite emits content-hashed filenames, so `/assets/` is cached forever.
+
+Analytics (optional, self-hosted Umami, cookieless, honours Do Not Track): set
+the `VITE_UMAMI_SRC` (script URL) and `VITE_UMAMI_WEBSITE_ID` build variables.
+With them unset nothing loads. Events: `start-drive`, `start-tour`,
+`tour-complete`, `autopilot`, `board` (each board passed), `lap`,
+`open-section`, `open-resume`, `outbound` (email/GitHub/LinkedIn/project links).
 
 ## Design guardrails
 

@@ -11,6 +11,8 @@ import engineWorkletUrl from './engine.worklet.ts?worker&url';
 export class Sound {
   private ctx: AudioContext | null = null;
   private master!: GainNode;
+  /** Slow-motion duck, separate from mute/pause so they don't fight. */
+  private slowGain!: GainNode;
   private engine: AudioWorkletNode | null = null;
   private engineGain!: GainNode;
   private tyreGain!: GainNode;
@@ -29,7 +31,8 @@ export class Sound {
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14;
     comp.ratio.value = 3;
-    this.master.connect(comp).connect(ctx.destination);
+    this.slowGain = ctx.createGain();
+    this.master.connect(this.slowGain).connect(comp).connect(ctx.destination);
 
     this.engineGain = ctx.createGain();
     this.engineGain.gain.value = 0.9;
@@ -78,15 +81,18 @@ export class Sound {
     this.master.gain.setTargetAtTime(p ? 0.08 : 0.7, this.ctx.currentTime, 0.15);
   }
 
-  update(t: Telemetry, running: boolean): void {
+  /** `timeScale` < 1 is slow motion: pitch and volume drop with it, like a film slow-mo. */
+  update(t: Telemetry, running: boolean, timeScale = 1): void {
     const ctx = this.ctx;
     if (!ctx) return;
     const now = ctx.currentTime;
+    // Full slow-mo (0.4×) sits about 9 dB down.
+    this.slowGain.gain.setTargetAtTime(Math.min(1, 0.35 + 0.65 * Math.max(0, (timeScale - 0.4) / 0.6)), now, 0.1);
 
     if (this.engine) {
       const rpm = this.engine.parameters.get('rpm')!;
       const thr = this.engine.parameters.get('throttle')!;
-      rpm.setTargetAtTime(t.rpm, now, 0.03);
+      rpm.setTargetAtTime(t.rpm * Math.sqrt(timeScale), now, 0.03);
       thr.setTargetAtTime(running ? t.throttle : 0, now, 0.04);
       if (t.gear > this.lastGear && t.gear > 1) this.engine.port.postMessage('shift');
     }

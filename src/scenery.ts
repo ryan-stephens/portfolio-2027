@@ -7,6 +7,7 @@ import type { Track } from './track';
 import { Terrain } from './terrain';
 import { POLE_SPACING } from './track';
 import { BARRIER_OFFSET, CANOPY_AT, SECTOR_MARKS } from './layout';
+import { BOARDS, BOARD_COLORS, type Board } from './content';
 
 const SUN_DIR = new THREE.Vector3(-0.8, 0.06, 0.6).normalize();
 const _m = new THREE.Matrix4();
@@ -18,6 +19,8 @@ const UP = new THREE.Vector3(0, 1, 0);
 /** Things that animate or respond to the game, handed back to main.ts. */
 export interface Scenery {
   group: THREE.Group;
+  /** The story boards, in lap order. */
+  boards: BoardSpot[];
   /** 0–5 start lights lit; -1 = all off. */
   setStartLights(n: number): void;
   update(dt: number): void;
@@ -31,10 +34,11 @@ export function buildScenery(track: Track, quality: { high: boolean }): Scenery 
   group.add(floodlights(track, terrain, quality.high));
   group.add(grandstand(track));
   group.add(canopy(track));
-  group.add(boards(track, terrain));
+  const signs = boards(track, terrain);
+  group.add(signs.group);
   const start = gantries(track);
   group.add(start.group);
-  return { group, setStartLights: start.setLights, update: (dt) => terrain.update(dt) };
+  return { group, boards: signs.spots, setStartLights: start.setLights, update: (dt) => terrain.update(dt) };
 }
 
 /** Equirectangular night environment for reflections on the car and water. */
@@ -242,6 +246,9 @@ function ledSign(lines: Array<{ text: string; size: number; color: string }>, w 
   let y = (h - total) / 2;
   for (const l of lines) {
     g.font = `700 ${l.size}px "Segoe UI", system-ui, sans-serif`;
+    // Shrink long lines to fit rather than clipping them.
+    const fit = (w * 0.92) / g.measureText(l.text).width;
+    if (fit < 1) g.font = `700 ${Math.floor(l.size * fit)}px "Segoe UI", system-ui, sans-serif`;
     g.fillStyle = l.color;
     g.textAlign = 'center';
     g.textBaseline = 'top';
@@ -343,56 +350,112 @@ function gantries(track: Track): { group: THREE.Group; setLights(n: number): voi
   };
 }
 
-/** Trackside LED boards that carry the headline of each part of the story. */
-function boards(track: Track, terrain: Terrain): THREE.Group {
-  const g = new THREE.Group();
-  const entries: Array<{ at: number; lines: Array<{ text: string; size: number; color: string }> }> = [
-    { at: 0.035, lines: [{ text: '2012 · QAT GLOBAL', size: 64, color: '#00e5ff' }, { text: 'QA intern → developer', size: 54, color: '#fff' }] },
-    { at: 0.085, lines: [{ text: '2014 · IOWA STATE', size: 64, color: '#00e5ff' }, { text: 'Head IT technician', size: 54, color: '#fff' }] },
-    { at: 0.14, lines: [{ text: '2017 · QAT GLOBAL', size: 64, color: '#00e5ff' }, { text: 'Healthcare apps, .NET', size: 54, color: '#fff' }] },
-    { at: 0.21, lines: [{ text: '2021 · KBX', size: 64, color: '#00e5ff' }, { text: 'Senior engineer, TMS 2.0', size: 54, color: '#fff' }] },
-    { at: 0.265, lines: [{ text: '2026 · VETERANS UNITED', size: 60, color: '#00e5ff' }, { text: 'AI tooling', size: 54, color: '#fff' }] },
-    { at: 0.315, lines: [{ text: 'MEDEXTRACT', size: 84, color: '#ff2bd6' }, { text: 'AI agent for underwriting', size: 48, color: '#fff' }] },
-    { at: 0.36, lines: [{ text: 'AI INFRA TEMPLATE', size: 76, color: '#ff2bd6' }, { text: 'Self-hosted MLOps', size: 48, color: '#fff' }] },
-    { at: 0.405, lines: [{ text: 'SPEAKEASY', size: 84, color: '#ff2bd6' }, { text: 'Voice-to-text SaaS', size: 48, color: '#fff' }] },
-    { at: 0.445, lines: [{ text: 'SECOND BRAIN', size: 84, color: '#ff2bd6' }, { text: 'AI knowledge manager', size: 48, color: '#fff' }] },
-    { at: 0.49, lines: [{ text: 'RC-PADDOCK.COM', size: 80, color: '#ff2bd6' }, { text: 'Community platform, live', size: 48, color: '#fff' }] },
-    { at: 0.525, lines: [{ text: 'RESUME MAKER', size: 84, color: '#ff2bd6' }, { text: 'My job-search machine', size: 48, color: '#fff' }] },
-    { at: 0.61, lines: [{ text: 'TYPESCRIPT · PYTHON · C#', size: 60, color: '#ffb000' }, { text: 'Languages', size: 48, color: '#fff' }] },
-    { at: 0.67, lines: [{ text: 'ANGULAR · REACT · NEXT', size: 60, color: '#ffb000' }, { text: 'Front-end', size: 48, color: '#fff' }] },
-    { at: 0.73, lines: [{ text: 'NODE · NEST · FASTAPI', size: 60, color: '#ffb000' }, { text: 'Back-end & APIs', size: 48, color: '#fff' }] },
-    { at: 0.79, lines: [{ text: 'LANGGRAPH · BEDROCK · RAG', size: 56, color: '#ffb000' }, { text: 'AI & automation', size: 48, color: '#fff' }] },
-    { at: 0.835, lines: [{ text: 'DOCKER · K8S · KAFKA', size: 60, color: '#ffb000' }, { text: 'Infrastructure', size: 48, color: '#fff' }] },
-  ];
-  const steel = new THREE.MeshStandardNodeMaterial({ color: 0x1d2028, roughness: 0.5, metalness: 0.6 });
-  for (const e of entries) {
-    const sm = track.at(e.at);
-    // Put the board on whichever side has room.
-    let side = 1;
-    let base = sm.p.clone().addScaledVector(sm.r, BARRIER_OFFSET + 5);
-    if (track.clearance(base) < BARRIER_OFFSET + 3) {
-      side = -1;
-      base = sm.p.clone().addScaledVector(sm.r, -(BARRIER_OFFSET + 5));
-      if (track.clearance(base) < BARRIER_OFFSET + 3) continue;
+/** Where a board ended up, for the autopilot's camera glance and analytics. */
+export interface BoardSpot {
+  board: Board;
+  /** Lap fraction of the trackside point the board stands beside. */
+  f: number;
+  /** Centre of the LED panel, in world space. */
+  panel: THREE.Vector3;
+}
+
+const BOARD_W = 16;
+const BOARD_H = 4;
+const BOARD_SETBACK = BARRIER_OFFSET + 3.5;
+/** How far ahead (m) a board needs a straight approach to be readable. */
+const BOARD_APPROACH = 90;
+
+/**
+ * Would a floodlight pole on this side stand between the approaching car and
+ * a board at distance `s` round the lap (or right beside it)? Poles stand every
+ * POLE_SPACING metres, even ones on the right (+1), odd ones on the left.
+ */
+function poleInView(s: number, side: number): boolean {
+  for (let k = Math.floor(s / POLE_SPACING) - 1; k <= Math.floor(s / POLE_SPACING) + 1; k++) {
+    if (k < 0 || (k % 2 === 0 ? 1 : -1) !== side) continue;
+    const d = s - k * POLE_SPACING; // > 0: the pole comes first
+    if (d > -12 && d < 32) return true;
+  }
+  return false;
+}
+
+/**
+ * Choose where each board stands: near its nominal spot, but where the road
+ * leading up to it is straightest, so it is in view for as long as possible
+ * instead of flashing past mid-corner.
+ */
+function placeBoards(track: Track): Array<{ board: Board; f: number; side: number }> {
+  const { samples, length } = track;
+  const n = samples.length;
+  const step = length / n;
+  const out: Array<{ board: Board; f: number; side: number }> = [];
+  let prevF = -1;
+  for (const board of BOARDS) {
+    let best: { f: number; side: number; score: number } | null = null;
+    const span = Math.round((0.022 * length) / step);
+    const centre = Math.round(board.at * n);
+    for (let d = -span; d <= span; d++) {
+      const i = (((centre + d) % n) + n) % n;
+      const f = i / n;
+      // Keep them in lap order and spaced out.
+      if (prevF >= 0) {
+        const gap = (f - prevF + 1) % 1;
+        if (gap < 0.03 || gap > 0.5) continue;
+      }
+      // Bendiness of the approach: summed |curvature| over the run-up.
+      let bend = 0;
+      for (let j = 0; j < BOARD_APPROACH / step; j++) bend += Math.abs(samples[(i - j + n) % n].k) * step;
+      const score = bend + Math.abs(d) * step * 0.002;
+      if (best && score >= best.score) continue;
+      const sm = samples[i];
+      for (const side of [1, -1]) {
+        if (poleInView(f * length, side)) continue;
+        const base = sm.p.clone().addScaledVector(sm.r, side * BOARD_SETBACK);
+        if (track.clearance(base) >= BOARD_SETBACK - 1.5) {
+          best = { f, side, score };
+          break;
+        }
+      }
     }
+    if (!best) continue;
+    out.push({ board, f: best.f, side: best.side });
+    prevF = best.f;
+  }
+  return out;
+}
+
+/** Trackside LED boards that carry the headline of each part of the story. */
+function boards(track: Track, terrain: Terrain): { group: THREE.Group; spots: BoardSpot[] } {
+  const g = new THREE.Group();
+  const spots: BoardSpot[] = [];
+  const steel = new THREE.MeshStandardNodeMaterial({ color: 0x1d2028, roughness: 0.5, metalness: 0.6 });
+  for (const { board, f, side } of placeBoards(track)) {
+    const sm = track.at(f);
+    const base = sm.p.clone().addScaledVector(sm.r, side * BOARD_SETBACK);
     const b = new THREE.Group();
     b.position.copy(base);
     b.position.y = Math.max(sm.p.y, terrain.heightAt(base.x, base.z));
-    // Face the approaching driver, angled ~35° towards the track.
-    const facing = sm.t.clone().multiplyScalar(-0.82).addScaledVector(sm.r, -side * 0.57).normalize();
+    // Face the approaching driver, turned ~25° towards the track.
+    const facing = sm.t.clone().multiplyScalar(-0.9).addScaledVector(sm.r, -side * 0.42).normalize();
     b.rotation.y = Math.atan2(facing.x, facing.z);
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(12, 3), ledSign(e.lines));
-    panel.position.y = 4.2;
+    const lines = [
+      { text: board.title, size: 92, color: BOARD_COLORS[board.kind] },
+      { text: board.sub, size: 62, color: '#ffffff' },
+    ];
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(BOARD_W, BOARD_H), ledSign(lines));
+    panel.position.y = 5;
     b.add(panel);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(12.4, 3.4, 0.3), steel);
-    back.position.set(0, 4.2, -0.2);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(BOARD_W + 0.4, BOARD_H + 0.4, 0.3), steel);
+    back.position.set(0, 5, -0.2);
     b.add(back);
-    for (const x of [-4.5, 4.5]) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 2.6, 0.3), steel);
-      post.position.set(x, 1.3, -0.2);
+    for (const x of [-6, 6]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.2, 0.35), steel);
+      post.position.set(x, 1.6, -0.2);
       b.add(post);
     }
     g.add(b);
+    b.updateMatrixWorld(true);
+    spots.push({ board, f, panel: panel.getWorldPosition(new THREE.Vector3()) });
   }
-  return g;
+  return { group: g, spots };
 }
