@@ -158,3 +158,8 @@ dialog footer { padding: 14px 26px 20px; border-top: 1px solid var(--line); disp
 
 .noscript { position: relative; padding: 40px; max-width: 640px; }
 .noscript a { color: var(--cyan); }
+
+/* Pit lane limiter: an amber pill under the speedo, gently flashing. */
+#limiter { grid-column: 1 / -1; justify-self: center; margin-top: 6px; padding: 3px 12px; border-radius: 999px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: #1a1000; background: #ffb000; box-shadow: 0 0 18px rgba(255,176,0,0.55); animation: limiter 1s steps(2, jump-none) infinite; }
+@keyframes limiter { 50% { opacity: 0.55; } }
+#card ol.garages, dialog ol.garages { margin: 8px 0 0; padding-left: 20px; line-height: 1.7; }

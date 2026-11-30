@@ -9,6 +9,7 @@ import { Terrain, mulberry } from './terrain';
 import { POLE_SPACING } from './track';
 import { BARRIER_OFFSET, CANOPY_AT, SECTOR_MARKS } from './layout';
 import { BOARDS, BOARD_COLORS, type Board } from './content';
+import { PIT, buildPitBuilding, inGarageSpan, inPitZone, pitReach, sRel, type PitBuilding } from './pit';
 
 const SUN_DIR = new THREE.Vector3(-0.8, 0.06, 0.6).normalize();
 const _m = new THREE.Matrix4();
@@ -22,6 +23,8 @@ export interface Scenery {
   group: THREE.Group;
   /** The story boards, in lap order. */
   boards: BoardSpot[];
+  /** The garages along the pit lane. */
+  pit: PitBuilding;
   /** 0–5 start lights lit; -1 = all off. */
   setStartLights(n: number): void;
   /** Per frame; the car's position lets the crowd cheer as it passes. */
@@ -41,8 +44,11 @@ export function buildScenery(track: Track, quality: { high: boolean }): Scenery 
   group.add(signs.group);
   const start = gantries(track);
   group.add(start.group);
-  return { group, boards: signs.spots, setStartLights: start.setLights, update: (dt, carPos) => {
+  const pit = buildPitBuilding(track, ledSign);
+  group.add(pit.group);
+  return { group, boards: signs.spots, pit, setStartLights: start.setLights, update: (dt, carPos) => {
     terrain.update(dt);
+    pit.update(dt);
     if (carPos) stand.update(dt, carPos);
   } };
 }
@@ -114,7 +120,12 @@ function floodlights(track: Track, terrain: Terrain, cones: boolean): THREE.Grou
     // Same rule as the road shader: even poles on the right, odd on the left.
     const side = k % 2 === 0 ? 1 : -1;
     const sm = track.at((k * POLE_SPACING) / track.length);
-    const base = sm.p.clone().addScaledVector(sm.r, side * (BARRIER_OFFSET + 3.5));
+    // Along the pit lane, right-hand poles stand behind the garages instead.
+    const sr = sRel(sm.s, track.length);
+    const setback = side > 0 && inPitZone(sr)
+      ? (inGarageSpan(sr) || (sr > PIT.entryB && sr < PIT.exitA) ? PIT.outer + PIT.garageDepth + 3 : pitReach(sr) + 3.5)
+      : BARRIER_OFFSET + 3.5;
+    const base = sm.p.clone().addScaledVector(sm.r, side * setback);
     if (track.clearance(base) < BARRIER_OFFSET + 1) continue;
     base.y = terrain.heightAt(base.x, base.z);
     const aim = sm.p.clone().addScaledVector(sm.r, side * 3.5);
@@ -400,14 +411,17 @@ function gantry(track: Track, at: number, sign: THREE.Material): { group: THREE.
   g.position.copy(sm.p);
   g.rotation.y = Math.atan2(-sm.t.z, sm.t.x) + Math.PI / 2; // local x across the track
   const steel = new THREE.MeshStandardNodeMaterial({ color: 0x23262f, roughness: 0.45, metalness: 0.7 });
-  const half = BARRIER_OFFSET + 0.6;
-  for (const s of [-1, 1]) {
+  // Local +x points to the driver's left. Over the pit lane, the right leg
+  // stands on the garage line so the gantry spans both lanes.
+  const left = BARRIER_OFFSET + 0.6;
+  const right = Math.max(BARRIER_OFFSET, sm.reachR) + 0.6;
+  for (const x of [left, -right]) {
     const leg = new THREE.Mesh(new THREE.BoxGeometry(0.7, 8.6, 0.7), steel);
-    leg.position.set(s * half, 4.3, 0);
+    leg.position.set(x, 4.3, 0);
     g.add(leg);
   }
-  const beam = new THREE.Mesh(new THREE.BoxGeometry(half * 2 + 0.7, 1.1, 0.9), steel);
-  beam.position.y = 8.3;
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(left + right + 0.7, 1.1, 0.9), steel);
+  beam.position.set((left - right) / 2, 8.3, 0);
   g.add(beam);
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(16, 4), sign);
   panel.position.set(0, 6.0, 0.5);
@@ -527,6 +541,9 @@ function placeBoards(track: Track): Array<{ board: Board; f: number; side: numbe
       const sm = samples[i];
       for (const side of [1, -1]) {
         if (poleInView(f * length, side)) continue;
+        // The right of the main straight belongs to the pit lane.
+        const sr = sRel(f * length, length);
+        if (side > 0 && sr > PIT.entryA - 40 && sr < PIT.exitB + 20) continue;
         const base = sm.p.clone().addScaledVector(sm.r, side * BOARD_SETBACK);
         if (track.clearance(base) >= BOARD_SETBACK - 1.5) {
           best = { f, side, score };

@@ -10,7 +10,8 @@ import { Input } from './input';
 import { ChaseCamera } from './camera';
 import { Sound } from './audio';
 import { Autopilot } from './autopilot';
-import { ALL_SECTIONS, CONTACT, INTRO, SECTORS, type Section } from './content';
+import { ALL_SECTIONS, CONTACT, INTRO, PIT_INFO, SECTORS, type Section } from './content';
+import { GARAGES, PIT, garageAt, garageCentre, inPitLane, inPitZone, onPitSurface, pitPath, sRel } from './pit';
 import { initAnalytics, track as trackEvent } from './analytics';
 import { initErrors, reportError } from './errors';
 import { CANOPY_AT, ROAD_HALF_WIDTH, SECTOR_MARKS } from './layout';
@@ -43,6 +44,7 @@ let onPanelChange: (open: boolean) => void = () => {};
 function sectionTag(sec: Section): string {
   if (sec.tag === 'GRID') return 'DRIVER';
   if (sec.tag === 'FINISH') return 'CHEQUERED FLAG';
+  if (sec.tag === 'PIT') return 'PIT LANE';
   return `SECTOR ${sec.tag.slice(1)}`;
 }
 
@@ -262,8 +264,38 @@ async function boot() {
 
   const respawn = () => {
     const sm = track.samples[idx];
-    car.place(sm.p, sm.t);
+    // In the pit lane, put the car back in the lane rather than out on the track.
+    const sr = srOf(idx);
+    const lat = inPitZone(sr) && track.lateral(car.position, idx) > 9 ? pitPath(sr) : 0;
+    car.place(sm.p.clone().addScaledVector(sm.r, lat > 3 ? lat : 0), sm.t);
     flippedFor = 0;
+  };
+
+  // ---------------------------------------------------------------- pit lane
+  const pitB = scenery.pit;
+  const srOf = (i: number) => sRel(track.samples[i].s, track.length);
+  const contactBox = GARAGES.findIndex((g) => g.kind === 'contact');
+  /** The tour ends by pulling into the pit lane and stopping at the contact garage. */
+  let pitTour = false;
+  let wasInLane = false;
+  let shownPitAhead = false;
+  let boxLatch = -1;
+  let stopFor = 0;
+  const openGarage = (i: number) => {
+    const g = GARAGES[i];
+    trackEvent('garage', { garage: g.kind, auto: autoOn });
+    const tag = `PIT BOX ${i + 1} · ${g.name}`;
+    if (touring && g.kind === 'contact') {
+      touring = false;
+      pitTour = false;
+      setAuto(false);
+      trackEvent('tour-complete');
+      return openSection(CONTACT, 'TOUR COMPLETE');
+    }
+    if (g.kind === 'resume') return openPitWall('garage');
+    const sec = g.kind === 'intro' ? INTRO : g.kind === 'contact' ? CONTACT
+      : SECTORS[g.kind === 'experience' ? 0 : g.kind === 'projects' ? 1 : 2];
+    openSection(sec, tag);
   };
 
   // Minimap.
@@ -284,7 +316,17 @@ async function boot() {
     const s = track.at(f).p;
     return `<circle cx="${s.z}" cy="${-s.x}" r="12" fill="#ff2bd6"/>`;
   }).join('');
-  mm.innerHTML = `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="14" stroke-linejoin="round"/>${startLine}${sectorDots}<circle id="mm-car" r="22" fill="#00e5ff" stroke="#07060f" stroke-width="6"/>`;
+  // The pit lane, as a thin green line beside the main straight.
+  const pitPts = track.samples
+    .map((s) => ({ s, sr: sRel(s.s, track.length) }))
+    .filter(({ sr }) => sr > PIT.entryA - 15 && sr < PIT.exitB + 15)
+    .sort((a, b) => a.sr - b.sr)
+    .map(({ s, sr }) => {
+      const p = s.p.clone().addScaledVector(s.r, pitPath(sr));
+      return `${p.z.toFixed(1)},${(-p.x).toFixed(1)}`;
+    }).join(' ');
+  const pitLine = `<polyline points="${pitPts}" fill="none" stroke="#9dff3c" stroke-width="7" stroke-linecap="round" opacity="0.85"/>`;
+  mm.innerHTML = `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="14" stroke-linejoin="round"/>${pitLine}${startLine}${sectorDots}<circle id="mm-car" r="22" fill="#00e5ff" stroke="#07060f" stroke-width="6"/>`;
   const mmCar = mm.querySelector('#mm-car')!;
 
   // ---------------------------------------------------------------- start sequence
@@ -349,7 +391,9 @@ async function boot() {
   // Dev hook for automated checks.
   if (import.meta.env.DEV) {
     (window as unknown as Record<string, unknown>).__game = {
-      car, track, input, world, lightsOut, setAuto, autopilot, boards, startRace,
+      car, track, input, world, lightsOut, setAuto, autopilot, boards, startRace, pitB, openGarage,
+      get pitTour() { return pitTour; },
+      set pitTour(v: boolean) { pitTour = v; },
       get timeScale() { return timeScale; },
       get touring() { return touring; },
       get phase() { return phase; },
@@ -367,6 +411,8 @@ async function boot() {
   const rpmEl = $('#rpm-bar');
   const fwd = new THREE.Vector3();
   const shadowOffset = new THREE.Vector3(-30, 60, 20);
+  const limited = { throttle: 0, brake: 0, steer: 0 };
+  const limiterEl = $('#limiter');
 
   renderer.setAnimationLoop(() => {
     const now = performance.now();
@@ -375,12 +421,35 @@ async function boot() {
 
     input.update(dt);
     const lat = track.lateral(car.position, idx);
-    const offTrack = Math.abs(lat) > ROAD_HALF_WIDTH + 1.4;
+    const sr = srOf(idx);
+    const offTrack = Math.abs(lat) > ROAD_HALF_WIDTH + 1.4 && !onPitSurface(sr, lat);
+    const inLane = phase === 'racing' && inPitLane(sr, lat);
+    const carInPit = inPitZone(sr) && lat > 9;
+
+    // Autopilot through the pit: follow the lane when already in it, or when the
+    // tour is heading for the contact garage, and respect the limiter.
+    const followPit = autoOn && (carInPit || pitTour);
+    autopilot.laneOffset = followPit ? (i) => pitPath(srOf(i)) : null;
+    autopilot.speedCap = followPit
+      ? (i) => {
+          const s = srOf(i);
+          if (pitTour && s > garageCentre(contactBox) - 0.6 && s < PIT.exitB) return 0;
+          return s > PIT.entryB - 4 && s < PIT.exitA + 2 ? (pitTour ? 11 : PIT.limit - 1) : Infinity;
+        }
+      : null;
 
     if (!paused) {
       acc += dt * timeScale;
       while (acc >= PHYS_STEP) {
-        const controls = autoOn && phase === 'racing' ? autopilot.update(car, idx) : input.controls;
+        let controls = autoOn && phase === 'racing' ? autopilot.update(car, idx) : input.controls;
+        // Pit limiter: no throttle above 60 km/h, and a firm brake if well over.
+        const v = car.telemetry.speed;
+        if (inLane && v > PIT.limit - 0.4) {
+          limited.steer = controls.steer;
+          limited.throttle = 0;
+          limited.brake = v > PIT.limit + 0.5 ? Math.min(1, Math.max(controls.brake, (v - PIT.limit) / 4)) : controls.brake;
+          controls = limited;
+        }
         car.drive(controls, PHYS_STEP, offTrack);
         world.step();
         car.snapshot();
@@ -413,11 +482,6 @@ async function boot() {
         if (lapArmed) {
           const lap = lapTime;
           trackEvent('lap', { auto: autoOn });
-          if (touring) {
-            touring = false;
-            trackEvent('tour-complete');
-            openSection(CONTACT, 'TOUR COMPLETE');
-          }
           if (!best || lap < best) {
             best = lap;
             localStorage.setItem('rs-best-lap-ardennes', String(Math.round(best)));
@@ -428,6 +492,7 @@ async function boot() {
         lapTime = 0;
         lapArmed = false;
         shownContact = false;
+        shownPitAhead = false;
         sectorDone.fill(false);
         boardSeen.clear();
       }
@@ -442,6 +507,28 @@ async function boot() {
         shownContact = true;
         showCard(CONTACT);
       }
+      // Coming up to the pit entry: point it out (the tour heads in by itself).
+      if (!shownPitAhead && lapArmed && sr > PIT.entryA - 140 && sr < PIT.entryA) {
+        shownPitAhead = true;
+        showCard(PIT_INFO);
+      }
+      if (touring && lapArmed && f > 0.75) pitTour = true;
+
+      // Garages: doors roll up as a car comes down the lane; stopping in a box opens it.
+      const gHere = inLane && lat > PIT.workLine - 1.2 ? garageAt(sr) : -1;
+      if (gHere < 0 || sp > 3) boxLatch = -1;
+      stopFor = gHere >= 0 && sp < 1.0 ? stopFor + dt : 0;
+      if (gHere >= 0 && stopFor > 0.45 && boxLatch !== gHere) {
+        boxLatch = gHere;
+        openGarage(gHere);
+      }
+      for (let i = 0; i < GARAGES.length; i++) {
+        const ahead = garageCentre(i) - sr;
+        const near = carInPit && ahead > -10 && ahead < 45;
+        pitB.setDoor(i, near || boxLatch === i ? 1 : 0.72, gHere === i);
+      }
+      if (inLane && !wasInLane && !pitTour) showCard(PIT_INFO);
+      wasInLane = inLane;
       sectorEls.forEach((el, i) => {
         el.classList.toggle('active', i === sector);
         el.classList.toggle('done', sectorDone[i] && i !== sector);
@@ -464,9 +551,21 @@ async function boot() {
         }
       }
       if (!autoOn) glance = 0;
+      // In the pit lane on autopilot, look into each garage as it goes by (no slow-mo: it's already slow).
+      let garageGlance = 0;
+      if (autoOn && carInPit) {
+        for (let i = 0; i < GARAGES.length; i++) {
+          const a = garageCentre(i) - sr;
+          const w = a > 34 || a < -2 ? 0 : a > 22 ? (34 - a) / 12 : a > 6 ? 1 : Math.max(0, (a + 2) / 8);
+          if (w * 0.75 > garageGlance) {
+            garageGlance = w * 0.75;
+            chase.focus.copy(pitB.garages[i].sign);
+          }
+        }
+      }
       const ease = 1 - Math.exp(-dt * 3);
       timeScale += (1 - 0.6 * glance - timeScale) * ease;
-      chase.focusMix += ((reducedMotion ? 0 : glance) - chase.focusMix) * ease;
+      chase.focusMix += ((reducedMotion ? 0 : Math.max(glance, garageGlance)) - chase.focusMix) * ease;
 
       // Auto-recover from a flip, a tumble, or falling out of the world.
       if (car.isUpsideDown() || car.isTumbling() || car.position.y < track.samples[idx].p.y - 6) flippedFor += dt;
@@ -487,6 +586,7 @@ async function boot() {
     // HUD.
     if (phase === 'racing') lapEl.textContent = fmt(lapTime);
     speedEl.textContent = String(t.kmh);
+    limiterEl.hidden = !inLane;
     gearEl.textContent = t.gear < 0 ? 'R' : sp < 0.3 && t.throttle === 0 ? 'N' : String(t.gear);
     rpmEl.style.width = `${Math.min(100, Math.max(0, (t.rpm - 2000) / 7500) * 100)}%`;
     mmCar.setAttribute('cx', car.position.z.toFixed(1));

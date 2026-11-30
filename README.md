@@ -8,10 +8,17 @@ straight, a flat-out return leg. Each sector of the lap is a chapter:
 **Experience → Projects → Skills**, with the contact card waiting under the
 LED canopy near the end of the lap.
 
+**The pit lane** runs beside the main straight, behind a pit wall, with six
+garages: Driver, Experience, Projects, Skills, Résumé, Contact. Keep right
+after the last chicane (a "PIT LANE" sign points the way, and it's the green
+line on the minimap). A 60 km/h limiter cuts in, the doors roll up as you
+arrive, and stopping in a garage's glowing box opens that section.
+
 Anyone who doesn't want to drive has three ways in:
 
 - **Watch the tour** (start screen): autopilot drives one lap (~1½ min with the
-  countdown) and ends on the contact card.
+  countdown), turns into the pit lane, glances into each garage and stops at
+  the Contact garage, which opens the contact card.
 - **Autopilot** (any time): on autopilot, time slows (and the sound drops in
   pitch and volume) while the camera glances at each trackside board. Boards
   are auto-placed on the straightest nearby approach, clear of floodlight
@@ -63,7 +70,8 @@ src/
   layout.ts     circuit centreline [x, z, height], widths, sector positions
   track.ts      road/kerb/runoff surface shader, barrier walls, physics colliders, lap progress
   terrain.ts    forested valley that hugs the track, distant ridges, village lights, wind turbines
-  scenery.ts    sky, floodlights, grandstand, gantries + start lights, boards, LED canopy
+  scenery.ts    sky, floodlights, grandstand + crowd, gantries + start lights, boards, LED canopy
+  pit.ts        pit lane geometry (shared by track, terrain, autopilot), garage building, doors
   car.ts        vehicle physics, gearbox/telemetry, loads the Blender-built car model
   camera.ts     spring-damped chase camera + intro orbit
   input.ts      keyboard, gamepad, touch (and optional tilt)
@@ -84,8 +92,12 @@ Vite emits content-hashed filenames, so `/assets/` is cached forever.
 Analytics (optional, self-hosted Umami, cookieless, honours Do Not Track): set
 the `VITE_UMAMI_SRC` (script URL) and `VITE_UMAMI_WEBSITE_ID` build variables.
 With them unset nothing loads. Events: `start-drive`, `start-tour`,
-`tour-complete`, `autopilot`, `board` (each board passed), `lap`,
-`open-section`, `open-resume`, `outbound` (email/GitHub/LinkedIn/project links).
+`tour-complete`, `autopilot`, `board` (each board passed), `lap`, `garage`
+(stopped in a pit box), `open-section`, `open-resume`, `outbound`
+(email/GitHub/LinkedIn/project links), `fallback` (3D couldn't start).
+
+Error reporting (optional, GlitchTip/Sentry): set `VITE_SENTRY_DSN`. Unset, the
+SDK isn't even bundled.
 
 ## Design guardrails
 
@@ -97,11 +109,10 @@ With them unset nothing loads. Events: `start-drive`, `start-tour`,
 ## Roadmap
 
 1. Car detail pass: livery decals, bargeboards, brake glow, number.
-2. **Pit lane + garages**: one garage per project, pull in to open it.
-3. **Lap leaderboard + ghost car** (small API + Postgres on Coolify).
-4. Tyre smoke, skid marks, sparks on wall contact.
-5. Performance pass on mid-range phones; quality tiers via GPU detection.
-6. Real-device QA: iPhone Safari, Android Chrome, low-end laptops.
+2. **Lap leaderboard + ghost car** (small API + Postgres on Coolify).
+3. Tyre smoke, skid marks, sparks on wall contact.
+4. Performance pass on mid-range phones; quality tiers via GPU detection.
+5. Real-device QA: iPhone Safari, Android Chrome, low-end laptops.
 
 ### Blender asset pipeline
 

@@ -3,6 +3,7 @@ import { attribute, color, floor, fract, hash, mix, positionWorld, sin, step, ti
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Track } from './track';
 import { BARRIER_OFFSET } from './layout';
+import { PIT, pitLocal } from './pit';
 
 /**
  * The Ardennes: a forested valley that hugs the circuit. Near the track the
@@ -30,7 +31,13 @@ export class Terrain {
     const away = smooth(BARRIER_OFFSET + 2, BARRIER_OFFSET + 110, d);
     const hills = (fbm(x * 0.0045, z * 0.0045) * 0.5 + 0.5) * 34 + fbm(x * 0.02 + 7, z * 0.02 - 3) * 4;
     const valley = Math.max(0, d - BARRIER_OFFSET) * 0.07;
-    return y - 0.6 + away * (hills + valley);
+    const h = y - 0.6 + away * (hills + valley);
+    // Keep the ground under the pit lane and garages below their floor.
+    const pit = pitLocal(this.track, x, z);
+    if (pit && pit.lat > 5 && pit.lat < PIT.outer + PIT.garageDepth + 4 && pit.sr > PIT.entryA - 12 && pit.sr < PIT.exitB + 12) {
+      return Math.min(h, pit.y - 0.6);
+    }
+    return h;
   }
 
   update(dt: number): void {
@@ -110,6 +117,9 @@ export class Terrain {
       const z = b.min.y + rand() * (b.max.y - b.min.y);
       const { d } = this.track.nearestXZ(x, z);
       if (d < BARRIER_OFFSET + 9) continue;
+      // Nothing grows through the pit building.
+      const pit = pitLocal(this.track, x, z);
+      if (pit && pit.lat > 0 && pit.lat < PIT.outer + PIT.garageDepth + 9 && pit.sr > PIT.entryA - 20 && pit.sr < PIT.exitB + 20) continue;
       // Clearings: thin the forest using low-frequency noise.
       if (fbm(x * 0.008 + 40, z * 0.008) > 0.25 && rand() < 0.75) continue;
       const k = 0.7 + rand() * 0.9;

@@ -197,6 +197,26 @@ export const CONTACT: Section = {
 
 export const ALL_SECTIONS: Section[] = [INTRO, ...SECTORS, CONTACT];
 
+/** Shown on the approach to the pit lane and on entering it. */
+export const PIT_INFO: Section = {
+  id: 'pit',
+  tag: 'PIT',
+  title: 'Pit lane',
+  teaser: 'Six garages on the right of the main straight. Keep right, then stop in a glowing box to open one.',
+  body: `
+    <p>The pit lane runs alongside the main straight, behind the pit wall. Keep
+    right after the last chicane, stay under the 60 km/h limiter, and stop in a
+    garage's glowing box: the door rolls up and that part of the story opens.</p>
+    <ol class="garages">
+      <li><strong>Driver</strong>: who I am</li>
+      <li><strong>Experience</strong>: where I've worked</li>
+      <li><strong>Projects</strong>: things I've built</li>
+      <li><strong>Skills</strong>: what I work with</li>
+      <li><strong>Résumé</strong>: everything on one page, plus the PDF</li>
+      <li><strong>Contact</strong>: let's talk</li>
+    </ol>`,
+};
+
 export type BoardKind = 'experience' | 'project' | 'skill';
 
 /**

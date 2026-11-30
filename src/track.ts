@@ -1,10 +1,11 @@
 import * as THREE from 'three/webgpu';
 import {
-  abs, attribute, color, exp, float, floor, fract, hash, max, mix, mod, positionWorld,
+  abs, attribute, clamp, color, exp, float, floor, fract, hash, max, min, mix, mod, positionWorld,
   select, sin, smoothstep, step, time, uv, vec3,
 } from 'three/tsl';
 import RAPIER from '@dimforge/rapier3d';
 import { BARRIER_OFFSET, CENTRELINE, ROAD_HALF_WIDTH } from './layout';
+import { GARAGES, PIT, inGarageSpan, inPitZone, pitReach, sRel } from './pit';
 
 /** Spacing of floodlight poles along the lap, in metres. Shared with the road shader. */
 export const POLE_SPACING = 45;
@@ -73,6 +74,9 @@ export class Track {
       // The inside of a left-hander is the left side; keep 85% of the radius.
       if (peakL > 0) sm.reachL = Math.min(BARRIER_OFFSET, 0.85 / peakL);
       if (peakR > 0) sm.reachR = Math.min(BARRIER_OFFSET, 0.85 / peakR);
+      // The pit lane widens the ground on the right of the main straight.
+      const sr = sRel(sm.s, this.length);
+      if (inPitZone(sr)) sm.reachR = Math.max(sm.reachR, pitReach(sr));
     }
   }
 
@@ -244,6 +248,38 @@ export class Track {
 
     let base = mix(asphalt, runoff, step(ROAD_HALF_WIDTH, alat));
 
+    // Pit lane: tarmac right of a diagonal line in the tapers (the pit wall in
+    // between), a dashed line between the fast and working lanes, white
+    // speed-limit lines, and a glowing box in front of each garage.
+    const L = this.length;
+    const sr = select(s.greaterThan(L / 2), s.sub(L), s);
+    const inZone = step(PIT.entryA, sr).mul(step(sr, PIT.exitB));
+    const tIn = clamp(sr.sub(PIT.entryA).div(PIT.entryB - PIT.entryA), 0, 1);
+    const tOut = clamp(sr.sub(PIT.exitA).div(PIT.exitB - PIT.exitA), 0, 1);
+    const inner = float(7).add(float(PIT.wall - 7).mul(min(tIn, float(1).sub(tOut))));
+    const pitArea = inZone.mul(step(inner, lat));
+    base = mix(base, color(0x23262f).add(patch), pitArea);
+    const inLane = step(PIT.entryB, sr).mul(step(sr, PIT.exitA));
+    const innerLine = inZone.mul(float(1).sub(inLane)).mul(step(abs(lat.sub(inner)), 0.16));
+    const dashes = inLane.mul(step(abs(lat.sub(PIT.workLine)), 0.08)).mul(step(0.5, fract(sr.div(3))));
+    const limitLines = pitArea.mul(step(abs(sr.sub(PIT.entryB)), 0.35).add(step(abs(sr.sub(PIT.exitA)), 0.35)));
+    base = mix(base, color(0xd8dbe2), min(innerLine.add(dashes).add(limitLines), 1));
+    // Pit boxes: an outline in each garage's colour.
+    const gi = floor(sr.sub(PIT.garage0).div(PIT.garageLen));
+    const gu = sr.sub(PIT.garage0).sub(gi.mul(PIT.garageLen));
+    const inSpan = step(0, gi).mul(step(gi, GARAGES.length - 1));
+    const boxIn = PIT.workLine + 0.35;
+    const boxOut = PIT.outer - 0.35;
+    const inBoxRect = step(1.4, gu).mul(step(gu, PIT.garageLen - 1.4)).mul(step(boxIn, lat)).mul(step(lat, boxOut));
+    const edgeU = min(abs(gu.sub(1.4)), abs(gu.sub(PIT.garageLen - 1.4)));
+    const edgeL = min(abs(lat.sub(boxIn)), abs(lat.sub(boxOut)));
+    const outline = inSpan.mul(inBoxRect).mul(step(min(edgeU, edgeL), 0.14));
+    const cv = (hex: string) => { const c = new THREE.Color(hex); return vec3(c.r, c.g, c.b); };
+    let boxCol = cv(GARAGES[GARAGES.length - 1].color);
+    for (let i = GARAGES.length - 2; i >= 0; i--) boxCol = select(gi.lessThan(i + 0.5), cv(GARAGES[i].color), boxCol) as unknown as typeof boxCol;
+    base = mix(base, boxCol, outline);
+    const boxGlow = boxCol.mul(outline.mul(1.6));
+
     // White edge lines.
     const edge = step(ROAD_HALF_WIDTH - 0.55, alat).mul(step(alat, ROAD_HALF_WIDTH - 0.3));
     base = mix(base, color(0xd8dbe2), edge);
@@ -268,11 +304,11 @@ export class Track {
     const pool = exp(dS.mul(dS).mul(0.5).add(dL.mul(dL).mul(0.35)).div(-2 * 12 * 12));
     // Night circuits are lit hard and evenly; the pools add warmth and rhythm on top.
     const onTrack = float(1).sub(step(ROAD_HALF_WIDTH + KERB_WIDTH, alat).mul(0.55));
-    const lightLevel = float(0.12).add(pool.mul(0.75)).mul(onTrack);
+    const lightLevel = float(0.12).add(pool.mul(0.75)).mul(max(onTrack, pitArea.mul(0.75)));
 
     const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.82, metalness: 0.0 });
     mat.colorNode = base;
-    mat.emissiveNode = base.mul(lightLevel).mul(vec3(1.0, 0.93, 0.82));
+    mat.emissiveNode = base.mul(lightLevel).mul(vec3(1.0, 0.93, 0.82)).add(boxGlow);
     mat.roughnessNode = float(0.8).sub(pool.mul(0.3));
     const mesh = new THREE.Mesh(geo, mat);
     mesh.receiveShadow = true;
@@ -306,7 +342,64 @@ export class Track {
       group.add(w);
       group.add(new THREE.Mesh(strip, side < 0 ? neonL : neonR));
     }
+    // Pit wall between the track and the pit lane, with crash cushions at each end.
+    const pw = this.pitWallRows();
+    group.add(new THREE.Mesh(this.ribbonRows(pw, 0, WALL_HEIGHT), wallMat));
+    group.add(new THREE.Mesh(this.ribbonRows(pw, WALL_HEIGHT, WALL_HEIGHT + 0.14), neonR));
+    const cushionMat = new THREE.MeshStandardNodeMaterial({ roughness: 0.7 });
+    const chevron = step(0.5, fract(positionWorld.y.mul(2.5).add(positionWorld.x.add(positionWorld.z).mul(0.6))));
+    cushionMat.colorNode = mix(color(0x111111), color(0xffc400), chevron);
+    cushionMat.emissiveNode = color(0xffc400).mul(chevron.mul(0.25));
+    for (const c of this.pitCushions()) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(c.w, WALL_HEIGHT + 0.1, c.d), cushionMat);
+      m.position.set(c.x, c.y + (WALL_HEIGHT + 0.1) / 2, c.z);
+      m.rotation.y = c.rot;
+      group.add(m);
+    }
     return group;
+  }
+
+  /** Points along the pit wall (lat = PIT.wall, between the tapers), in driving order. */
+  private pitWallRows(): Array<{ x: number; y: number; z: number; s: number }> {
+    const rows: Array<{ x: number; y: number; z: number; s: number }> = [];
+    for (const sm of this.samples) {
+      const sr = sRel(sm.s, this.length);
+      if (sr < PIT.entryB || sr > PIT.exitA) continue;
+      rows.push({ x: sm.p.x + sm.r.x * PIT.wall, y: sm.p.y, z: sm.p.z + sm.r.z * PIT.wall, s: sr });
+    }
+    return rows.sort((a, b) => a.s - b.s);
+  }
+
+  /** Yellow-and-black crash cushions on the pit wall's two noses. */
+  private pitCushions() {
+    const L = this.length;
+    return [PIT.entryB, PIT.exitA].map((sr, i) => {
+      const sm = this.at(((sr / L) % 1 + 1) % 1);
+      const along = i === 0 ? -1.2 : 1.2; // stick out past the wall's ends
+      const p = sm.p.clone().addScaledVector(sm.r, PIT.wall).addScaledVector(sm.t, along);
+      return { x: p.x, y: sm.p.y, z: p.z, w: 1.1, d: 2.6, rot: Math.atan2(sm.t.x, sm.t.z) };
+    });
+  }
+
+  /** Vertical ribbon through arbitrary points (the pit wall). */
+  private ribbonRows(rows: Array<{ x: number; y: number; z: number; s: number }>, y0: number, y1: number): THREE.BufferGeometry {
+    const pos: number[] = [];
+    const uvs: number[] = [];
+    for (const r of rows) {
+      pos.push(r.x, r.y + y0, r.z, r.x, r.y + y1, r.z);
+      uvs.push(r.s, 0, r.s, 1);
+    }
+    const idx: number[] = [];
+    for (let i = 0; i < rows.length - 1; i++) {
+      const a = i * 2;
+      idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    return geo;
   }
 
   /** Vertical ribbon following one barrier line. uv.x = distance along it. */
@@ -320,7 +413,9 @@ export class Track {
       const x = sm.p.x + sm.r.x * reach * side;
       const z = sm.p.z + sm.r.z * reach * side;
       const s = row === n ? this.length : sm.s;
-      pos.push(x, sm.p.y + y0, z, x, sm.p.y + y1, z);
+      // The garages stand on the right barrier's line along the pit lane.
+      const hidden = side > 0 && inGarageSpan(sRel(sm.s, this.length));
+      pos.push(x, sm.p.y + y0, z, x, sm.p.y + (hidden ? y0 : y1), z);
       uvs.push(s, 0, s, 1);
     }
     const idx: number[] = [];
@@ -368,6 +463,30 @@ export class Track {
         RAPIER.ColliderDesc.trimesh(new Float32Array(v), new Uint32Array(ix))
           .setFriction(0.15)
           .setRestitution(0.2),
+      );
+    }
+    // Pit wall: a tall trimesh like the barriers, plus solid cushions on its noses.
+    const pw = this.pitWallRows();
+    const v: number[] = [];
+    const ix: number[] = [];
+    pw.forEach((r, i) => {
+      v.push(r.x, r.y - 1, r.z, r.x, r.y + 3, r.z);
+      if (i < pw.length - 1) {
+        const a = i * 2;
+        ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+      }
+    });
+    world.createCollider(
+      RAPIER.ColliderDesc.trimesh(new Float32Array(v), new Uint32Array(ix)).setFriction(0.15).setRestitution(0.2),
+    );
+    for (const c of this.pitCushions()) {
+      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), c.rot);
+      world.createCollider(
+        RAPIER.ColliderDesc.cuboid(c.w / 2, 1.5, c.d / 2)
+          .setTranslation(c.x, c.y + 0.6, c.z)
+          .setRotation({ x: q.x, y: q.y, z: q.z, w: q.w })
+          .setFriction(0.3)
+          .setRestitution(0.3),
       );
     }
   }
