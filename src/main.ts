@@ -93,6 +93,11 @@ $('#panel-back').addEventListener('click', closePanel);
 $('#btn-skip').addEventListener('click', () => openPitWall('intro'));
 $('#btn-pitwall').addEventListener('click', () => openPitWall('hud'));
 $('#btn-contact').addEventListener('click', () => openSection(CONTACT));
+// HUD buttons clicked with a mouse shouldn't keep focus (or get a focus ring back when a panel closes).
+document.addEventListener('pointerup', (e) => {
+  const b = (e.target as Element | null)?.closest?.('#hud button, #card button');
+  if (b instanceof HTMLElement) b.blur();
+});
 initErrors();
 initAnalytics();
 
@@ -434,7 +439,7 @@ async function boot() {
       ? (i) => {
           const s = srOf(i);
           if (pitTour && s > garageCentre(contactBox) - 0.6 && s < PIT.exitB) return 0;
-          return s > PIT.entryB - 4 && s < PIT.exitA + 2 ? (pitTour ? 11 : PIT.limit - 1) : Infinity;
+          return s > PIT.entryB - 4 && s < PIT.exitA + 2 ? (pitTour ? 13 : PIT.limit - 1) : Infinity;
         }
       : null;
 
@@ -501,7 +506,8 @@ async function boot() {
       if (s !== sector) {
         if (sector >= 0 && s === (sector + 1) % 3) sectorDone[sector] = true;
         sector = s;
-        if (s >= 0) showCard(SECTORS[s]);
+        // In the pit lane the pit card stays up; the sector card would cover the garages.
+        if (s >= 0 && !carInPit) showCard(SECTORS[s]);
       }
       if (!shownContact && lapArmed && f > CANOPY_AT && f < 0.99) {
         shownContact = true;
@@ -550,15 +556,16 @@ async function boot() {
           chase.focus.copy(boards[i].panel);
         }
       }
-      if (!autoOn) glance = 0;
+      // No board glance or slow-mo in the pit lane: the car is already slow and the garages are the show.
+      if (!autoOn || carInPit) glance = 0;
       // In the pit lane on autopilot, look into each garage as it goes by (no slow-mo: it's already slow).
       let garageGlance = 0;
       if (autoOn && carInPit) {
         for (let i = 0; i < GARAGES.length; i++) {
           const a = garageCentre(i) - sr;
           const w = a > 34 || a < -2 ? 0 : a > 22 ? (34 - a) / 12 : a > 6 ? 1 : Math.max(0, (a + 2) / 8);
-          if (w * 0.75 > garageGlance) {
-            garageGlance = w * 0.75;
+          if (w * 0.55 > garageGlance) {
+            garageGlance = w * 0.55;
             chase.focus.copy(pitB.garages[i].sign);
           }
         }

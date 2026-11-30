@@ -26,10 +26,10 @@ kbd { font-family: var(--mono); font-size: 0.78em; padding: 0.1em 0.45em; border
 @media (pointer: coarse) { .touch-only { display: block; } .desktop-only { display: none !important; } }
 
 /* ---------- intro ---------- */
-.overlay { position: fixed; inset: 0; display: grid; place-items: end start; padding: clamp(20px, 6vw, 72px); background: linear-gradient(90deg, rgba(5,4,12,0.85) 0%, rgba(5,4,12,0.35) 55%, transparent 80%); transition: opacity 0.8s ease; z-index: 10; }
+.overlay { position: fixed; inset: 0; display: grid; place-items: end start; padding: clamp(20px, 6vw, 72px); background: linear-gradient(90deg, rgba(5,4,12,0.9) 0%, rgba(5,4,12,0.62) 38%, rgba(5,4,12,0.2) 62%, transparent 82%); transition: opacity 0.8s ease; z-index: 10; }
 .overlay.out { opacity: 0; pointer-events: none; }
 .intro-card { max-width: 560px; }
-.eyebrow { font-family: var(--mono); letter-spacing: 0.24em; text-transform: uppercase; font-size: 12px; color: var(--cyan); margin: 0 0 12px; }
+.eyebrow { font-family: var(--mono); letter-spacing: 0.24em; text-transform: uppercase; font-size: 12px; color: var(--cyan); margin: 0 0 12px -9px; display: inline-block; padding: 4px 9px; border-radius: 4px; background: rgba(5,4,12,0.78); }
 h1 { font-size: clamp(44px, 8vw, 92px); line-height: 0.95; margin: 0 0 16px; font-weight: 800; letter-spacing: -0.03em; text-shadow: 0 0 40px rgba(255, 43, 214, 0.35); }
 .sub { font-size: clamp(16px, 2vw, 20px); line-height: 1.45; color: #d8dbec; margin: 0 0 26px; }
 .load { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; font-family: var(--mono); font-size: 12px; color: var(--dim); }
@@ -163,3 +163,35 @@ dialog footer { padding: 14px 26px 20px; border-top: 1px solid var(--line); disp
 #limiter { grid-column: 1 / -1; justify-self: center; margin-top: 6px; padding: 3px 12px; border-radius: 999px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: #1a1000; background: #ffb000; box-shadow: 0 0 18px rgba(255,176,0,0.55); animation: limiter 1s steps(2, jump-none) infinite; }
 @keyframes limiter { 50% { opacity: 0.55; } }
 #card ol.garages, dialog ol.garages { margin: 8px 0 0; padding-left: 20px; line-height: 1.7; }
+
+/* ---------- phones: short landscape screens ---------- */
+@media (max-height: 500px) {
+  .overlay { padding: 14px 22px; }
+  .eyebrow { margin-bottom: 8px; }
+  h1 { font-size: 40px; margin-bottom: 8px; }
+  .sub { font-size: 15px; margin-bottom: 12px; }
+  .load { margin-bottom: 12px; }
+  .primary, .ghost { padding: 10px 18px; font-size: 14px; }
+  .actions { gap: 8px; }
+  .hint { margin-top: 10px; }
+  /* Panels: give the content the height, not the chrome. */
+  dialog#panel { max-height: 94dvh; }
+  dialog header { padding: 10px 18px 8px; }
+  dialog header h2 { font-size: 20px; }
+  #panel-close { top: 8px; right: 10px; width: 32px; height: 32px; }
+  #panel-body { padding: 10px 18px 6px; }
+  dialog footer { padding: 6px 18px 8px; }
+  dialog footer .primary { padding: 7px 16px; font-size: 13px; }
+}
+/* The pit limiter sits under the (scaled) speedo at the top; drop the card below it. */
+@media (pointer: coarse), (max-width: 720px) {
+  body:has(#limiter:not([hidden])) #card { top: 84px; }
+}
+
+/* ---------- phones held upright ---------- */
+@media (max-width: 600px) and (orientation: portrait) {
+  .speedo { left: 10px; top: 104px; transform: scale(0.62); transform-origin: top left; }
+  #card { top: 236px; max-width: 86vw; }
+  body:has(#limiter:not([hidden])) #card { top: 256px; }
+  #lights { top: 34%; }
+}

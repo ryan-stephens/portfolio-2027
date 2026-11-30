@@ -16,7 +16,7 @@ arrive, and stopping in a garage's glowing box opens that section.
 
 Anyone who doesn't want to drive has three ways in:
 
-- **Watch the tour** (start screen): autopilot drives one lap (~1½ min with the
+- **Watch the tour** (start screen): autopilot drives one lap (~2 min with the
   countdown), turns into the pit lane, glances into each garage and stops at
   the Contact garage, which opens the contact card.
 - **Autopilot** (any time): on autopilot, time slows (and the sound drops in
