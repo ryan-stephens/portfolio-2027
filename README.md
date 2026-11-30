@@ -41,7 +41,11 @@ Append `?webgl` to the URL to force the WebGL 2 fallback renderer.
 - No other runtime dependencies. The world is generated in code: the track,
   kerbs, floodlight pools, terrain, forest, LED signs and canopy. The car is a
   ~190 KB glTF built by a Blender script (see below).
-- Sound is procedural Web Audio: no audio files.
+- Sound is procedural Web Audio, no audio files. The engine (`src/engine.worklet.ts`)
+  is additive synthesis on engine orders (multiples of rpm/120) for a cross-plane
+  V8 (7,600–9,200 rpm band): firing order 4 plus strong orders 1 and 2 for the
+  burble, weaker in-between orders, slight inharmonicity, turbulence as
+  amplitude modulation (never added noise), and a rolled-off top end. Based on Doerfler & Wyse, arXiv 2603.07584.
 
 ## Layout
 
@@ -78,12 +82,11 @@ Vite emits content-hashed filenames, so `/assets/` is cached forever.
 ## Roadmap
 
 1. Car detail pass: livery decals, bargeboards, brake glow, number.
-2. **Recorded engine sound** to replace the synthesised one.
-3. **Pit lane + garages**: one garage per project, pull in to open it.
-4. **Lap leaderboard + ghost car** (small API + Postgres on Coolify).
-5. Tyre smoke, skid marks, sparks on wall contact.
-6. Performance pass on mid-range phones; quality tiers via GPU detection.
-7. Real-device QA: iPhone Safari, Android Chrome, low-end laptops.
+2. **Pit lane + garages**: one garage per project, pull in to open it.
+3. **Lap leaderboard + ghost car** (small API + Postgres on Coolify).
+4. Tyre smoke, skid marks, sparks on wall contact.
+5. Performance pass on mid-range phones; quality tiers via GPU detection.
+6. Real-device QA: iPhone Safari, Android Chrome, low-end laptops.
 
 ### Blender asset pipeline
 

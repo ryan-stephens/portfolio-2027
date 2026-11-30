@@ -134,7 +134,7 @@ async function boot() {
 
   const chase = new ChaseCamera(innerWidth / innerHeight);
   // Keep the camera above the road over crests (e.g. looking back up a hill).
-  chase.groundAt = (p) => track.samples[track.nearest(p, idx, 30)].p.y;
+  chase.groundAt = (p) => track.heightAt(p, idx);
   const camera = chase.camera;
   chase.snap(car.position, car.forward());
 
@@ -398,8 +398,8 @@ async function boot() {
         el.classList.toggle('done', sectorDone[i] && i !== sector);
       });
 
-      // Auto-recover from a flip or falling out of the world.
-      if (car.isUpsideDown() || car.position.y < track.samples[idx].p.y - 6) flippedFor += dt;
+      // Auto-recover from a flip, a tumble, or falling out of the world.
+      if (car.isUpsideDown() || car.isTumbling() || car.position.y < track.samples[idx].p.y - 6) flippedFor += dt;
       else flippedFor = 0;
       if (flippedFor > 1.2) respawn();
     }
@@ -418,7 +418,7 @@ async function boot() {
     if (phase === 'racing') lapEl.textContent = fmt(lapTime);
     speedEl.textContent = String(t.kmh);
     gearEl.textContent = t.gear < 0 ? 'R' : sp < 0.3 && t.throttle === 0 ? 'N' : String(t.gear);
-    rpmEl.style.width = `${Math.min(100, ((t.rpm - 4000) / 8500) * 100)}%`;
+    rpmEl.style.width = `${Math.min(100, Math.max(0, (t.rpm - 2000) / 7500) * 100)}%`;
     mmCar.setAttribute('cx', car.position.z.toFixed(1));
     mmCar.setAttribute('cy', (-car.position.x).toFixed(1));
 

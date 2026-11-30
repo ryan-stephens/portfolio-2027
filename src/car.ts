@@ -45,11 +45,15 @@ export const TUNING = {
   rollingResistance: 45,
   frictionSlip: 3.4,
   sideFriction: 1.25,
-  suspensionStiffness: 38,
-  suspensionCompression: 4.2,
-  suspensionRelaxation: 3.6,
-  suspensionRest: 0.22,
-  suspensionTravel: 0.18,
+  // Stiffer than before so fast compressions (Eau Rouge) don't bottom out;
+  // ride height raised slightly so the floor clears the road under full downforce.
+  suspensionStiffness: 60,
+  suspensionCompression: 5.4,
+  suspensionRelaxation: 4.6,
+  suspensionRest: 0.21,
+  suspensionTravel: 0.16,
+  /** Progressive bump stop: extra spring (N/m) once compression passes 55% of travel. */
+  bumpStop: 90000,
   offTrackDrag: 2400,
 };
 
@@ -64,8 +68,9 @@ const WHEELS: Array<{ x: number; z: number; front: boolean }> = [
 
 /** Speeds (m/s) at which each gear tops out. 8 gears like the real thing. */
 const GEAR_TOP = [14, 23, 32, 41, 50, 60, 71, 86];
-const IDLE_RPM = 4200;
-const MAX_RPM = 12500;
+const IDLE_RPM = 2400;
+const BAND_BOTTOM = 7600;
+const BAND_TOP = 9200;
 
 export interface Telemetry {
   speed: number;
@@ -135,6 +140,8 @@ export class Car {
     this.body.setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }, true);
     this.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
     this.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    this.body.resetForces(true);
+    this.body.resetTorques(true);
     this.steer = 0;
     this.snapshot();
     this.prevPos.copy(this.currPos);
@@ -174,7 +181,11 @@ export class Car {
     this.brakeGlow.value = c.brake > 0 && fwdSpeed > 1 ? 1 : 0;
 
     // Aero: drag against velocity, downforce along the car's up axis.
+    // Both accumulators persist across steps in Rapier. addForceAtPoint (the
+    // bump stops) also adds torque, so torques must be cleared too, or they
+    // pile up until the car spins itself into the air.
     this.body.resetForces(true);
+    this.body.resetTorques(true);
     const v = this.body.linvel();
     const vLen = Math.hypot(v.x, v.y, v.z);
     if (vLen > 0.1) {
@@ -184,17 +195,38 @@ export class Car {
     }
     const rot = this.body.rotation();
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(new THREE.Quaternion(rot.x, rot.y, rot.z, rot.w));
-    const down = TUNING.downforce * speed * speed;
+    // Downforce needs air flowing along the car and the car the right way up;
+    // a spinning or flipped car gets none (it would otherwise shove it around).
+    const down = up.y > 0.5 ? TUNING.downforce * fwdSpeed * fwdSpeed * up.y : 0;
     this.body.addForce({ x: -up.x * down, y: -up.y * down, z: -up.z * down }, true);
 
     this.vehicle.updateVehicle(dt);
+
+    // Bump stops: push back hard near the end of travel instead of letting the
+    // suspension bottom out (which drops the floor through the road).
+    const bumpStart = TUNING.suspensionRest - TUNING.suspensionTravel * 0.55;
+    const q = new THREE.Quaternion(rot.x, rot.y, rot.z, rot.w);
+    const origin = this.body.translation();
+    for (let i = 0; i < 4 && up.y > 0.5; i++) {
+      if (!this.vehicle.wheelIsInContact(i)) continue;
+      const len = this.vehicle.wheelSuspensionLength(i) ?? TUNING.suspensionRest;
+      const x = bumpStart - len;
+      if (x <= 0) continue;
+      const f = TUNING.bumpStop * x * (1 + x * 20);
+      const at = new THREE.Vector3(WHEELS[i].x, 0, WHEELS[i].z).applyQuaternion(q);
+      this.body.addForceAtPoint(
+        { x: up.x * f, y: up.y * f, z: up.z * f },
+        { x: origin.x + at.x, y: origin.y + at.y, z: origin.z + at.z },
+        true,
+      );
+    }
 
     // Telemetry.
     let gear = GEAR_TOP.findIndex((top) => speed < top);
     if (gear < 0) gear = GEAR_TOP.length - 1;
     const lo = gear === 0 ? 0 : GEAR_TOP[gear - 1];
     const hi = GEAR_TOP[gear];
-    const frac = THREE.MathUtils.clamp((speed - lo * 0.82) / (hi - lo * 0.82), 0, 1);
+    const frac = THREE.MathUtils.clamp((speed - lo) / (hi - lo), 0, 1);
     let slip = 0;
     for (let i = 0; i < 4; i++) {
       if (this.vehicle.wheelIsInContact(i)) slip += Math.abs(this.vehicle.wheelSideImpulse(i) ?? 0);
@@ -203,7 +235,15 @@ export class Car {
     t.speed = fwdSpeed;
     t.kmh = Math.round(speed * 3.6);
     t.gear = fwdSpeed < -0.5 ? -1 : gear + 1;
-    t.rpm = IDLE_RPM + (MAX_RPM - IDLE_RPM) * (speed < 0.5 && c.throttle === 0 ? 0 : frac) * 0.98 + c.throttle * 300;
+    // Race engines live in a narrow rev band and shift with only a small drop;
+    // sweeping the whole range every gear sounds like a siren.
+    if (gear === 0) {
+      const launch = c.throttle > 0 ? 6400 : IDLE_RPM;
+      t.rpm = THREE.MathUtils.lerp(launch, BAND_TOP, frac);
+    } else {
+      t.rpm = THREE.MathUtils.lerp(BAND_BOTTOM, BAND_TOP, frac);
+    }
+    if (speed < 0.5 && c.throttle === 0) t.rpm = IDLE_RPM;
     t.throttle = c.throttle;
     t.slip = slip;
     t.offTrack = offTrack;
@@ -237,6 +277,13 @@ export class Car {
 
   forward(target = new THREE.Vector3()): THREE.Vector3 {
     return target.set(1, 0, 0).applyQuaternion(this.root.quaternion);
+  }
+
+  /** Airborne and spinning — a crash the car won't recover from by itself. */
+  isTumbling(): boolean {
+    for (let i = 0; i < 4; i++) if (this.vehicle.wheelIsInContact(i)) return false;
+    const w = this.body.angvel();
+    return Math.hypot(w.x, w.y, w.z) > 5;
   }
 
   isUpsideDown(): boolean {
@@ -286,7 +333,7 @@ export class Car {
     // Body sits so its origin (axle height) matches the wheels at normal ride height.
     const body = model.body.clone();
     dress(body);
-    body.position.set(0, -0.12, 0);
+    body.position.set(0, -0.08, 0);
     this.root.add(body);
 
     WHEELS.forEach((w) => {

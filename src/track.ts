@@ -134,6 +134,22 @@ export class Track {
     return { i: best, d: Math.sqrt(bestD), y: this.samples[best].p.y };
   }
 
+  /**
+   * Road height under a point, interpolated between samples (they're 1.5 m
+   * apart, so using the nearest sample alone gives a staircase on slopes).
+   */
+  heightAt(pos: THREE.Vector3, hint: number): number {
+    const n = this.samples.length;
+    const i = this.nearest(pos, hint, 30);
+    const a = this.samples[i];
+    // Which neighbour is the point heading towards?
+    const along = (pos.x - a.p.x) * a.t.x + (pos.z - a.p.z) * a.t.z;
+    const b = this.samples[(i + (along >= 0 ? 1 : -1) + n) % n];
+    const seg = Math.hypot(b.p.x - a.p.x, b.p.z - a.p.z) || 1;
+    const k = Math.min(1, Math.abs(along) / seg);
+    return a.p.y + (b.p.y - a.p.y) * k;
+  }
+
   /** Smallest distance from a point to the centreline, for placing scenery. */
   clearance(pos: THREE.Vector3): number {
     let bestD = Infinity;
