@@ -1,8 +1,8 @@
 /**
  * Everything the circuit says about Ryan, in one place.
  *
- * Copy is carried over from the previous portfolio (Nov 2025 résumé era) and
- * follows the same honesty rules: no invented employers, dates, metrics,
+ * Copy follows public/resume.pdf (Nov 2026) plus the earlier portfolio, under
+ * the same honesty rules: no invented employers, dates, metrics,
  * testimonials, or clients.
  */
 
@@ -34,35 +34,46 @@ export const INTRO: Section = {
   id: 'intro',
   tag: 'GRID',
   title: 'Ryan Stephens',
-  teaser: 'Senior software engineer. AI & automation builder. Omaha, NE · remote-first.',
+  teaser: 'Senior software engineer: agentic AI & full-stack. Omaha, NE · remote-first.',
   body: `
     <p class="lede">I solve a lot of different kinds of problems.</p>
-    <p>Senior software engineer with 10+ years shipping production software:
-    full-stack apps, AI systems, and the infrastructure underneath them. I'm a
-    quality-first engineer with a QA background — I test what I build, I document
-    it, and I don't leave messes behind.</p>
+    <p>Senior full-stack software engineer with 10+ years shipping production
+    software across financial services, defense, transportation and healthcare:
+    Angular, TypeScript, .NET/C#, Node.js, Python, and the cloud infrastructure
+    underneath them.</p>
+    <p>I'm an AI-first engineer. I orchestrate AI agents across the whole
+    development lifecycle (planning, implementation, code review, testing and
+    release) and build the tooling, context and guardrails that make agentic
+    development reliable for whole teams. Quality-first, with a QA background:
+    I test what I build, I document it, and I don't leave messes behind.</p>
     <p>I also consult on AI and workflow automation, tutor computer science, and
     I'm the person friends and family call when their computer is doing something weird.</p>`,
 };
 
 const experience = [
   {
-    when: 'Feb 2026 – now',
-    what: 'AI tooling — Veterans United Home Loans',
+    when: 'Feb 2026 – present',
+    what: 'Senior Software Engineer (contract) — Veterans United Home Loans',
     detail:
-      'Building AI tooling in the home-loan world, via a consulting company. Role details are still being written up — ask me.',
+      'A mortgage loan processing platform relied on by more than 5,000 employees: Angular (NgRx, Nx) on .NET microservices with RabbitMQ, Redis and SQL Server on Kubernetes. Built the Workspaces Harness from the ground up, an AI agent harness for Claude Code used by 15–30 developers that more than doubled sprint throughput (4 stories to 8–10). Added a Redis caching layer that took a core service call from about 60 seconds to under one, led the move to automated Playwright end-to-end tests, and helped migrate .NET services onto the Kubernetes platform.',
   },
   {
-    when: 'Aug 2021 – present (as of Nov 2025 résumé)',
-    what: 'Senior Software Engineer — KBX Technology Solutions',
+    when: 'Dec 2025 – Feb 2026',
+    what: 'Senior Software Engineer / AI Engineer (contract) — BAM Technologies',
     detail:
-      'Helped transform a legacy transportation platform into TMS 2.0, a scalable SaaS app: Angular, TypeScript, .NET/C#, Kubernetes, Kafka, and weekly production deployments via GitHub Actions. Also built bid analysis, order management, and pricing tools.',
+      "Full-stack work for a Small Business Innovation Research (SBIR) program serving US Air Force members: Angular on C#/.NET Core microservices, PostgreSQL, Docker and Kubernetes on AWS. Contributed to the architecture of the OnePass Portal, built a RAG chatbot on AWS Bedrock and Lambda with pgvector, and brought AI agents and MCP servers into the team's workflow.",
   },
   {
-    when: 'Jan 2017 – Jul 2021',
-    what: 'Advanced Programmer Analyst — QAT Global',
+    when: 'Aug 2021 – Nov 2025',
+    what: 'Senior Software Engineer — KBX Technology Solutions (Koch)',
     detail:
-      'HIPAA-compliant healthcare applications in .NET/C#, including a risk-assessment platform and a home sleep-apnea testing system. Migrated an enterprise app from AWS to Azure solo, with zero downtime.',
+      'Rebuilt a legacy transportation management system as TMS 2.0, a SaaS platform: Angular and NgRx on .NET/C# microservices with Kubernetes, Kafka and ArgoCD. Built a bid analysis tool, an order management system and a competitive pricing engine; ran weekly production deployments through GitHub Actions; added DataDog monitoring and LaunchDarkly feature flags; mentored junior developers.',
+  },
+  {
+    when: 'May 2012 – Jul 2021',
+    what: 'QA intern → Software Engineer — QAT Global',
+    detail:
+      'Started in QA, designing test suites and automating them with Selenium, then built HIPAA-compliant healthcare apps: a risk assessment platform for health insurers and a home sleep apnea testing system. Migrated an enterprise .NET app from AWS to Azure as the sole developer with zero downtime, cutting hosting costs by more than $12,000 a year.',
   },
   {
     when: 'Aug 2014 – Aug 2015',
@@ -71,24 +82,38 @@ const experience = [
       'Supported 3,000+ campus computer systems and advanced to head technician. Where the fix-it habit started.',
   },
   {
-    when: 'May 2012 – Dec 2016',
-    what: 'Intern — QAT Global',
-    detail:
-      'Started in QA, writing test suites for a HIPAA-compliant healthcare platform, and automated my way into development.',
-  },
-  {
     when: '2012 – 2016',
     what: 'Iowa State University',
-    detail: "Bachelor's in Management Information Systems.",
+    detail: 'Bachelor of Science in Management Information Systems.',
   },
 ];
 
 const projects = [
   {
+    name: 'Workspaces Harness',
+    detail:
+      "Internal AI tooling I built from the ground up at Veterans United. It gives Claude Code agents a developer's tools (tickets, implementation, PR feedback, deployments and Playwright QA) and is used by 15–30 developers. Sprint throughput went from 4 stories to 8–10.",
+    stack: ['Claude Code', 'AI agents', 'MCP', 'Playwright'],
+  },
+  {
+    name: 'rc-paddock.com',
+    detail:
+      'A live marketplace and community for RC car racers: listings, offers and orders, garages, setups and events. Built solo by orchestrating Claude Code agents, including an unattended nightly agent run that ships verified improvements within set guardrails.',
+    stack: ['Angular', 'NestJS', 'GraphQL', 'Prisma', 'PostgreSQL', 'Docker'],
+    href: LINKS.rcPaddock,
+  },
+  {
     name: 'MedExtract',
     detail:
-      'Medical data extraction with an AI agent, built for insurance underwriting. Pulls structured data out of messy medical documents, then answers questions about it — with systematic evaluation so you can trust the answers.',
-    stack: ['Python', 'FastAPI', 'LangGraph', 'AWS Bedrock', 'pgvector'],
+      'Automated medical document extraction plus a LangGraph ReAct agent with 8 specialized tools, built for insurance underwriting. A systematic evaluation framework (LangSmith tracing, LLM-based quality scoring and regression backtests) keeps the answers trustworthy.',
+    stack: ['Python', 'FastAPI', 'LangGraph', 'LangSmith', 'AWS Bedrock', 'pgvector'],
+  },
+  {
+    name: 'Second Brain',
+    detail:
+      'A personal knowledge system: capture thoughts through Discord, classify them automatically, and find them again with semantic search over pgvector. Open source.',
+    stack: ['TypeScript', 'Node.js', 'AWS Bedrock', 'pgvector', 'Docker'],
+    href: 'https://github.com/ryan-stephens/second-brain',
   },
   {
     name: 'AI Infrastructure Template',
@@ -103,19 +128,6 @@ const projects = [
     stack: ['Electron', 'Next.js', 'TypeScript', 'PostgreSQL', 'Stripe'],
   },
   {
-    name: 'Second Brain',
-    detail:
-      'An AI knowledge manager that captures thoughts through Discord, classifies them, and finds them again with semantic search. Open source.',
-    stack: ['TypeScript', 'Node.js', 'pgvector', 'Discord.js'],
-  },
-  {
-    name: 'rc-paddock.com',
-    detail:
-      'A community platform for RC car racers that I built and run: garages, a marketplace, setups, places, events, and racing features. A real product with real users.',
-    stack: ['Full-stack', 'Community', 'Marketplace'],
-    href: LINKS.rcPaddock,
-  },
-  {
     name: 'Resume Maker',
     detail:
       'My own job-search machine: finds postings, screens and tailors applications, and pre-fills the forms for my approval — nothing is submitted without a human saying yes.',
@@ -124,12 +136,13 @@ const projects = [
 ];
 
 const skills: Array<[string, string[]]> = [
-  ['Languages', ['TypeScript', 'JavaScript', 'Python', 'C# / .NET', 'SQL']],
-  ['Front-end', ['Angular', 'React', 'Next.js', 'Tailwind', 'RxJS / NgRx', 'Playwright']],
-  ['Back-end & APIs', ['Node.js', 'NestJS', 'Express', 'FastAPI', 'gRPC', 'REST', 'GraphQL']],
-  ['AI & automation', ['LangChain', 'LangGraph', 'AWS Bedrock', 'OpenAI API', 'RAG', 'pgvector', 'Systematic evals']],
-  ['Data', ['PostgreSQL', 'MongoDB', 'SQL Server', 'Prisma', 'Redis']],
-  ['Infrastructure', ['Docker', 'Coolify', 'Kubernetes', 'GitHub Actions', 'AWS', 'Azure', 'Kafka']],
+  ['Agentic AI', ['Claude Code', 'AI agent orchestration', 'Agent harness design', 'MCP servers']],
+  ['LLM integration', ['Claude & OpenAI APIs', 'RAG', 'Vector search', 'LLM evals', 'LangGraph', 'LangSmith', 'AWS Bedrock', 'SageMaker']],
+  ['Front-end', ['Angular', 'TypeScript', 'NgRx', 'RxJS', 'Nx monorepo', 'React', 'Next.js', 'Tailwind']],
+  ['Back-end', ['C# / .NET', 'ASP.NET Core', 'Node.js', 'NestJS', 'Python', 'FastAPI', 'REST', 'gRPC', 'GraphQL', 'RabbitMQ', 'Kafka']],
+  ['Databases', ['PostgreSQL', 'pgvector', 'Redis', 'SQL Server', 'MongoDB', 'Prisma']],
+  ['Cloud & DevOps', ['AWS', 'Azure', 'Docker', 'Kubernetes', 'GitHub Actions', 'Azure DevOps', 'ArgoCD', 'Terraform', 'Coolify']],
+  ['Testing & observability', ['Playwright', 'Jest', 'Cypress', 'Selenium', 'Grafana', 'DataDog', 'Splunk']],
 ];
 
 /** The three sectors of the lap, in driving order. */
@@ -138,7 +151,7 @@ export const SECTORS: Section[] = [
     id: 'experience',
     tag: 'S1',
     title: 'Experience',
-    teaser: '10+ years: healthcare, transportation SaaS, and now AI tooling.',
+    teaser: '10+ years across financial services, defense, transportation and healthcare.',
     body: `<ol class="timeline">${experience
       .map(
         (e) =>
@@ -150,7 +163,7 @@ export const SECTORS: Section[] = [
     id: 'projects',
     tag: 'S2',
     title: 'Projects',
-    teaser: 'Six things I have actually built and shipped — watch the boards through this sector.',
+    teaser: 'Things I have actually built and shipped. Watch the boards through this sector.',
     body: `<div class="projects">${projects
       .map(
         (p) =>
@@ -200,22 +213,22 @@ export interface Board {
 }
 
 export const BOARDS: Board[] = [
-  { at: 0.035, kind: 'experience', title: '2012 · QAT GLOBAL', sub: 'QA intern → developer' },
-  { at: 0.085, kind: 'experience', title: '2014 · IOWA STATE', sub: 'Head IT technician' },
-  { at: 0.14, kind: 'experience', title: '2017 · QAT GLOBAL', sub: 'Healthcare apps, .NET' },
-  { at: 0.21, kind: 'experience', title: '2021 · KBX', sub: 'Senior engineer, TMS 2.0' },
-  { at: 0.265, kind: 'experience', title: '2026 · VETERANS UNITED', sub: 'AI tooling' },
-  { at: 0.315, kind: 'project', title: 'MEDEXTRACT', sub: 'AI agent for underwriting' },
-  { at: 0.36, kind: 'project', title: 'AI INFRA TEMPLATE', sub: 'Self-hosted MLOps' },
-  { at: 0.405, kind: 'project', title: 'SPEAKEASY', sub: 'Voice-to-text SaaS' },
-  { at: 0.445, kind: 'project', title: 'SECOND BRAIN', sub: 'AI knowledge manager' },
-  { at: 0.49, kind: 'project', title: 'RC-PADDOCK.COM', sub: 'Community platform, live' },
-  { at: 0.525, kind: 'project', title: 'RESUME MAKER', sub: 'My job-search machine' },
-  { at: 0.61, kind: 'skill', title: 'TYPESCRIPT · PYTHON · C#', sub: 'Languages' },
-  { at: 0.67, kind: 'skill', title: 'ANGULAR · REACT · NEXT', sub: 'Front-end' },
-  { at: 0.73, kind: 'skill', title: 'NODE · NEST · FASTAPI', sub: 'Back-end & APIs' },
-  { at: 0.79, kind: 'skill', title: 'LANGGRAPH · BEDROCK · RAG', sub: 'AI & automation' },
-  { at: 0.835, kind: 'skill', title: 'DOCKER · K8S · KAFKA', sub: 'Infrastructure' },
+  { at: 0.035, kind: 'experience', title: '2012 · QAT GLOBAL', sub: 'QA intern → healthcare apps' },
+  { at: 0.085, kind: 'experience', title: '2016 · IOWA STATE', sub: 'B.S. Management Info Systems' },
+  { at: 0.14, kind: 'experience', title: '2021 · KBX', sub: 'Senior engineer, TMS 2.0' },
+  { at: 0.21, kind: 'experience', title: '2025 · BAM TECHNOLOGIES', sub: 'US Air Force SBIR · RAG' },
+  { at: 0.265, kind: 'experience', title: '2026 · VETERANS UNITED', sub: 'AI agent harness · 2× sprints' },
+  { at: 0.315, kind: 'project', title: 'WORKSPACES HARNESS', sub: 'Claude Code for a whole team' },
+  { at: 0.36, kind: 'project', title: 'RC-PADDOCK.COM', sub: 'Live marketplace, agent-built' },
+  { at: 0.405, kind: 'project', title: 'MEDEXTRACT', sub: 'AI agent for underwriting' },
+  { at: 0.445, kind: 'project', title: 'SECOND BRAIN', sub: 'AI knowledge system' },
+  { at: 0.49, kind: 'project', title: 'SPEAKEASY', sub: 'Voice-to-text SaaS' },
+  { at: 0.525, kind: 'project', title: 'AI INFRA TEMPLATE', sub: 'Self-hosted MLOps' },
+  { at: 0.61, kind: 'skill', title: 'CLAUDE CODE · MCP · AGENTS', sub: 'Agentic AI' },
+  { at: 0.67, kind: 'skill', title: 'RAG · LANGGRAPH · EVALS', sub: 'LLM integration' },
+  { at: 0.73, kind: 'skill', title: 'ANGULAR · TYPESCRIPT · NGRX', sub: 'Front-end' },
+  { at: 0.79, kind: 'skill', title: '.NET · NODE · PYTHON', sub: 'Back-end' },
+  { at: 0.835, kind: 'skill', title: 'DOCKER · K8S · KAFKA', sub: 'Cloud & DevOps' },
 ];
 
 export const BOARD_COLORS: Record<BoardKind, string> = {
