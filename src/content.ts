@@ -26,7 +26,7 @@ const chips = (items: string[]) =>
 export const LINKS = {
   email: 'ryan.stephens15@gmail.com',
   github: 'https://github.com/ryan-stephens',
-  linkedin: 'https://linkedin.com/in/ryan-stephens15',
+  linkedin: 'https://linkedin.com/in/ryan-stephens-4a518359',
   rcPaddock: 'https://rc-paddock.com',
 };
 

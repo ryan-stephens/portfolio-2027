@@ -12,6 +12,7 @@ import { Sound } from './audio';
 import { Autopilot } from './autopilot';
 import { ALL_SECTIONS, CONTACT, INTRO, SECTORS, type Section } from './content';
 import { initAnalytics, track as trackEvent } from './analytics';
+import { initErrors, reportError } from './errors';
 import { CANOPY_AT, ROAD_HALF_WIDTH, SECTOR_MARKS } from './layout';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -90,6 +91,7 @@ $('#panel-back').addEventListener('click', closePanel);
 $('#btn-skip').addEventListener('click', () => openPitWall('intro'));
 $('#btn-pitwall').addEventListener('click', () => openPitWall('hud'));
 $('#btn-contact').addEventListener('click', () => openSection(CONTACT));
+initErrors();
 initAnalytics();
 
 // ------------------------------------------------------------------ boot
@@ -497,6 +499,8 @@ async function boot() {
 
 boot().catch((err) => {
   console.error(err);
+  reportError(err, { stage: 'boot', ua: navigator.userAgent });
+  trackEvent('fallback', { reason: 'boot-failed' });
   setLoad(0, 'This browser can’t run the 3D circuit — here’s everything as a page.');
   $<HTMLButtonElement>('#btn-start').hidden = true;
   openPitWall();
