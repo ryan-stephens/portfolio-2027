@@ -28,6 +28,8 @@ export const LINKS = {
   github: 'https://github.com/ryan-stephens',
   linkedin: 'https://linkedin.com/in/ryan-stephens-4a518359',
   rcPaddock: 'https://rc-paddock.com',
+  medextract: 'https://medextract.ryan-stephens.dev',
+  home: 'https://ryan-stephens.dev',
 };
 
 export const INTRO: Section = {
@@ -105,8 +107,9 @@ const projects = [
   {
     name: 'MedExtract',
     detail:
-      'Automated medical document extraction plus a LangGraph ReAct agent with 8 specialized tools, built for insurance underwriting. A systematic evaluation framework (LangSmith tracing, LLM-based quality scoring and regression backtests) keeps the answers trustworthy.',
-    stack: ['Python', 'FastAPI', 'LangGraph', 'LangSmith', 'AWS Bedrock', 'pgvector'],
+      'Clinical notes in, validated structured data out, with every fact traced to a quote in the source. Schema-constrained output, a deterministic grounding check against hallucinations, rule-based risk flags and an eval harness. Rebuilt from a multi-service AWS Bedrock stack into a single container.',
+    stack: ['Python', 'FastAPI', 'Structured outputs', 'Evals', 'Pydantic'],
+    href: LINKS.medextract,
   },
   {
     name: 'Second Brain',
@@ -190,6 +193,7 @@ export const CONTACT: Section = {
     to get done and I'll reply in plain English.</p>
     <ul class="links">
       <li><a href="mailto:${LINKS.email}">${LINKS.email}</a></li>
+      <li><a href="${LINKS.home}">ryan-stephens.dev: the quick version</a></li>
       <li><a href="${LINKS.github}" target="_blank" rel="noopener">GitHub ↗</a></li>
       <li><a href="${LINKS.linkedin}" target="_blank" rel="noopener">LinkedIn ↗</a></li>
     </ul>`,
@@ -240,7 +244,7 @@ export const BOARDS: Board[] = [
   { at: 0.265, kind: 'experience', title: '2026 · VETERANS UNITED', sub: 'AI agent harness · 2× sprints' },
   { at: 0.315, kind: 'project', title: 'WORKSPACES HARNESS', sub: 'Claude Code for a whole team' },
   { at: 0.36, kind: 'project', title: 'RC-PADDOCK.COM', sub: 'Live marketplace, agent-built' },
-  { at: 0.405, kind: 'project', title: 'MEDEXTRACT', sub: 'AI agent for underwriting' },
+  { at: 0.405, kind: 'project', title: 'MEDEXTRACT', sub: 'Grounded LLM extraction' },
   { at: 0.445, kind: 'project', title: 'SECOND BRAIN', sub: 'AI knowledge system' },
   { at: 0.49, kind: 'project', title: 'SPEAKEASY', sub: 'Voice-to-text SaaS' },
   { at: 0.525, kind: 'project', title: 'AI INFRA TEMPLATE', sub: 'Self-hosted MLOps' },

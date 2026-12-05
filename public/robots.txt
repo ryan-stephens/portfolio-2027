@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ryan-stephens.dev/sitemap.xml
+Sitemap: https://play.ryan-stephens.dev/sitemap.xml
