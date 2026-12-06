@@ -19,7 +19,7 @@ export class Sound {
   private windGain!: GainNode;
   private windFilter!: BiquadFilterNode;
   private lastGear = 1;
-  muted = false;
+  muted = true; // off by default; the visitor opts in (remembered in localStorage)
 
   /** Must run inside a user gesture (browsers only start audio on one). */
   start(): void {

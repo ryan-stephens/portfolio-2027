@@ -250,10 +250,19 @@ async function boot() {
   input.on('mute', () => toggleMute());
   input.on('reset', () => phase === 'racing' && !paused && respawn());
 
+  const showMute = () => {
+    const b = $('#btn-mute');
+    b.textContent = sound.muted ? '🔇' : '🔊';
+    b.title = sound.muted ? 'Sound on (M)' : 'Sound off (M)';
+    b.setAttribute('aria-label', sound.muted ? 'Turn sound on' : 'Turn sound off');
+  };
   const toggleMute = () => {
     sound.setMuted(!sound.muted);
-    $('#btn-mute').textContent = sound.muted ? '🔇' : '🔊';
+    try { localStorage.setItem('rs-sound', sound.muted ? 'off' : 'on'); } catch { /* storage blocked */ }
+    showMute();
   };
+  try { if (localStorage.getItem('rs-sound') === 'on') sound.muted = false; } catch { /* storage blocked */ }
+  showMute();
   $('#btn-mute').addEventListener('click', toggleMute);
 
   const setAuto = (on: boolean) => {
